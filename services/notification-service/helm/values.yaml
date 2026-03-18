@@ -1,0 +1,139 @@
+# notification-service 기본값
+replicaCount: 2
+
+image:
+  repository: harbor.platform.local/ecommerce
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+imagePullSecrets:
+  - name: harbor-registry-secret
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8000"
+  prometheus.io/path: "/metrics"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 8000
+
+ingress:
+  enabled: false
+  className: nginx
+  annotations: {}
+  hosts: []
+  tls: []
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 256Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 15
+  periodSeconds: 20
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+startupProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 5
+  failureThreshold: 30
+
+env:
+  - name: DATABASE_URL
+    valueFrom:
+      secretKeyRef:
+        name: notification-service-secrets
+        key: DATABASE_URL
+  - name: REDIS_URL
+    valueFrom:
+      secretKeyRef:
+        name: notification-service-secrets
+        key: REDIS_URL
+  - name: RABBITMQ_URL
+    valueFrom:
+      secretKeyRef:
+        name: notification-service-secrets
+        key: RABBITMQ_URL
+
+envFrom: []
+
+configMap:
+  enabled: true
+  data:
+    SERVICE_NAME: "notification-service"
+    SERVICE_PORT: "8000"
+    EMAIL_BATCH_SIZE: "100"
+    SMS_RATE_LIMIT_PER_MINUTE: "60"
+    PUSH_NOTIFICATION_TTL_HOURS: "24"
+
+secret:
+  enabled: false
+  data: {}
+
+commonEnv:
+  LOG_LEVEL: "INFO"
+  LOG_FORMAT: "json"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger-collector.monitoring:4317"
+  OTEL_SERVICE_NAME: "notification-service"
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+tmpVolumes:
+  - name: tmp
+    mountPath: /tmp
+  - name: app-cache
+    mountPath: /app/.cache

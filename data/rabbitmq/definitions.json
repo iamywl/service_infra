@@ -1,0 +1,419 @@
+{
+  "_comment": "RabbitMQ definitions - loaded on boot. Defines the e-commerce event-driven topology.",
+
+  "rabbit_version": "4.0.5",
+
+  "users": [
+    {
+      "name": "ecommerce_admin",
+      "password_hash": "",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ["administrator"],
+      "_comment": "Password is set via Helm auth.password; this entry ensures the user exists for permissions."
+    }
+  ],
+
+  "vhosts": [
+    { "name": "/" }
+  ],
+
+  "permissions": [
+    {
+      "user": "ecommerce_admin",
+      "vhost": "/",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    }
+  ],
+
+  "exchanges": [
+    {
+      "name": "ecommerce.events",
+      "vhost": "/",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    },
+    {
+      "name": "ecommerce.dlx",
+      "vhost": "/",
+      "type": "fanout",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    }
+  ],
+
+  "queues": [
+    {
+      "name": "order.events",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "ecommerce.dlx",
+        "x-dead-letter-routing-key": "order.events.dlq",
+        "x-message-ttl": 86400000
+      }
+    },
+    {
+      "name": "order.events.dlq",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-message-ttl": 604800000
+      }
+    },
+    {
+      "name": "payment.events",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "ecommerce.dlx",
+        "x-dead-letter-routing-key": "payment.events.dlq",
+        "x-message-ttl": 86400000
+      }
+    },
+    {
+      "name": "payment.events.dlq",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-message-ttl": 604800000
+      }
+    },
+    {
+      "name": "delivery.events",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "ecommerce.dlx",
+        "x-dead-letter-routing-key": "delivery.events.dlq",
+        "x-message-ttl": 86400000
+      }
+    },
+    {
+      "name": "delivery.events.dlq",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-message-ttl": 604800000
+      }
+    },
+    {
+      "name": "notification.events",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "ecommerce.dlx",
+        "x-dead-letter-routing-key": "notification.events.dlq",
+        "x-message-ttl": 86400000
+      }
+    },
+    {
+      "name": "notification.events.dlq",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-message-ttl": 604800000
+      }
+    },
+    {
+      "name": "search.index",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "ecommerce.dlx",
+        "x-dead-letter-routing-key": "search.index.dlq",
+        "x-message-ttl": 86400000
+      }
+    },
+    {
+      "name": "search.index.dlq",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-message-ttl": 604800000
+      }
+    },
+    {
+      "name": "inventory.updates",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "ecommerce.dlx",
+        "x-dead-letter-routing-key": "inventory.updates.dlq",
+        "x-message-ttl": 86400000
+      }
+    },
+    {
+      "name": "inventory.updates.dlq",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-message-ttl": 604800000
+      }
+    }
+  ],
+
+  "bindings": [
+    {
+      "_comment": "--- Order events ---",
+      "source": "ecommerce.events",
+      "vhost": "/",
+      "destination": "order.events",
+      "destination_type": "queue",
+      "routing_key": "order.#",
+      "arguments": {}
+    },
+    {
+      "_comment": "Order service also needs payment results",
+      "source": "ecommerce.events",
+      "vhost": "/",
+      "destination": "order.events",
+      "destination_type": "queue",
+      "routing_key": "payment.completed",
+      "arguments": {}
+    },
+    {
+      "source": "ecommerce.events",
+      "vhost": "/",
+      "destination": "order.events",
+      "destination_type": "queue",
+      "routing_key": "payment.failed",
+      "arguments": {}
+    },
+
+    {
+      "_comment": "--- Payment events ---",
+      "source": "ecommerce.events",
+      "vhost": "/",
+      "destination": "payment.events",
+      "destination_type": "queue",
+      "routing_key": "order.created",
+      "arguments": {}
+    },
+    {
+      "source": "ecommerce.events",
+      "vhost": "/",
+      "destination": "payment.events",
+      "destination_type": "queue",
+      "routing_key": "order.cancelled",
+      "arguments": {}
+    },
+    {
+      "source": "ecommerce.events",
+      "vhost": "/",
+      "destination": "payment.events",
+      "destination_type": "queue",
+      "routing_key": "payment.#",
+      "arguments": {}
+    },
+
+    {
+      "_comment": "--- Delivery events ---",
+      "source": "ecommerce.events",
+      "vhost": "/",
+      "destination": "delivery.events",
+      "destination_type": "queue",
+      "routing_key": "order.confirmed",
+      "arguments": {}
+    },
+    {
+      "source": "ecommerce.events",
+      "vhost": "/",
+      "destination": "delivery.events",
+      "destination_type": "queue",
+      "routing_key": "delivery.#",
+      "arguments": {}
+    },
+
+    {
+      "_comment": "--- Notification events (receives everything) ---",
+      "source": "ecommerce.events",
+      "vhost": "/",
+      "destination": "notification.events",
+      "destination_type": "queue",
+      "routing_key": "order.created",
+      "arguments": {}
+    },
+    {
+      "source": "ecommerce.events",
+      "vhost": "/",
+      "destination": "notification.events",
+      "destination_type": "queue",
+      "routing_key": "order.confirmed",
+      "arguments": {}
+    },
+    {
+      "source": "ecommerce.events",
+      "vhost": "/",
+      "destination": "notification.events",
+      "destination_type": "queue",
+      "routing_key": "order.shipped",
+      "arguments": {}
+    },
+    {
+      "source": "ecommerce.events",
+      "vhost": "/",
+      "destination": "notification.events",
+      "destination_type": "queue",
+      "routing_key": "order.delivered",
+      "arguments": {}
+    },
+    {
+      "source": "ecommerce.events",
+      "vhost": "/",
+      "destination": "notification.events",
+      "destination_type": "queue",
+      "routing_key": "payment.completed",
+      "arguments": {}
+    },
+    {
+      "source": "ecommerce.events",
+      "vhost": "/",
+      "destination": "notification.events",
+      "destination_type": "queue",
+      "routing_key": "payment.failed",
+      "arguments": {}
+    },
+    {
+      "source": "ecommerce.events",
+      "vhost": "/",
+      "destination": "notification.events",
+      "destination_type": "queue",
+      "routing_key": "delivery.delivered",
+      "arguments": {}
+    },
+
+    {
+      "_comment": "--- Search indexing (product changes) ---",
+      "source": "ecommerce.events",
+      "vhost": "/",
+      "destination": "search.index",
+      "destination_type": "queue",
+      "routing_key": "product.created",
+      "arguments": {}
+    },
+    {
+      "source": "ecommerce.events",
+      "vhost": "/",
+      "destination": "search.index",
+      "destination_type": "queue",
+      "routing_key": "product.updated",
+      "arguments": {}
+    },
+    {
+      "source": "ecommerce.events",
+      "vhost": "/",
+      "destination": "search.index",
+      "destination_type": "queue",
+      "routing_key": "product.deleted",
+      "arguments": {}
+    },
+
+    {
+      "_comment": "--- Inventory updates ---",
+      "source": "ecommerce.events",
+      "vhost": "/",
+      "destination": "inventory.updates",
+      "destination_type": "queue",
+      "routing_key": "order.confirmed",
+      "arguments": {}
+    },
+    {
+      "source": "ecommerce.events",
+      "vhost": "/",
+      "destination": "inventory.updates",
+      "destination_type": "queue",
+      "routing_key": "order.cancelled",
+      "arguments": {}
+    },
+    {
+      "source": "ecommerce.events",
+      "vhost": "/",
+      "destination": "inventory.updates",
+      "destination_type": "queue",
+      "routing_key": "inventory.#",
+      "arguments": {}
+    },
+
+    {
+      "_comment": "--- DLX fanout: all dead-lettered messages go to their respective DLQs ---",
+      "source": "ecommerce.dlx",
+      "vhost": "/",
+      "destination": "order.events.dlq",
+      "destination_type": "queue",
+      "routing_key": "order.events.dlq",
+      "arguments": {}
+    },
+    {
+      "source": "ecommerce.dlx",
+      "vhost": "/",
+      "destination": "payment.events.dlq",
+      "destination_type": "queue",
+      "routing_key": "payment.events.dlq",
+      "arguments": {}
+    },
+    {
+      "source": "ecommerce.dlx",
+      "vhost": "/",
+      "destination": "delivery.events.dlq",
+      "destination_type": "queue",
+      "routing_key": "delivery.events.dlq",
+      "arguments": {}
+    },
+    {
+      "source": "ecommerce.dlx",
+      "vhost": "/",
+      "destination": "notification.events.dlq",
+      "destination_type": "queue",
+      "routing_key": "notification.events.dlq",
+      "arguments": {}
+    },
+    {
+      "source": "ecommerce.dlx",
+      "vhost": "/",
+      "destination": "search.index.dlq",
+      "destination_type": "queue",
+      "routing_key": "search.index.dlq",
+      "arguments": {}
+    },
+    {
+      "source": "ecommerce.dlx",
+      "vhost": "/",
+      "destination": "inventory.updates.dlq",
+      "destination_type": "queue",
+      "routing_key": "inventory.updates.dlq",
+      "arguments": {}
+    }
+  ],
+
+  "policies": [
+    {
+      "name": "dlq-ttl",
+      "vhost": "/",
+      "pattern": ".*\\.dlq$",
+      "apply-to": "queues",
+      "priority": 0,
+      "definition": {
+        "message-ttl": 604800000
+      }
+    }
+  ]
+}

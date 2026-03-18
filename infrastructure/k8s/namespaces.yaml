@@ -1,0 +1,39 @@
+# -----------------------------------------------------------------------------
+# Namespaces for the e-commerce platform
+# - ecommerce: application microservices
+# - ecommerce-data: stateful data services (PostgreSQL, Redis, RabbitMQ, ES)
+#
+# Pod Security Standards are enforced at the namespace level using built-in
+# admission controllers (enforce/audit/warn = restricted).
+# -----------------------------------------------------------------------------
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ecommerce
+  labels:
+    app.kubernetes.io/part-of: ecommerce-platform
+    app.kubernetes.io/managed-by: kubectl
+    # Pod Security Standards - restricted profile
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/audit-version: latest
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/warn-version: latest
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ecommerce-data
+  labels:
+    app.kubernetes.io/part-of: ecommerce-platform
+    app.kubernetes.io/managed-by: kubectl
+    # Pod Security Standards - restricted profile
+    # Data services may need baseline in some cases; start with restricted
+    # and relax per-pod via exemptions if needed.
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/audit-version: latest
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/warn-version: latest

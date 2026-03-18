@@ -1,0 +1,119 @@
+# =============================================================================
+# Redis Helm Values - Bitnami Chart
+# =============================================================================
+# Chart: oci://registry-1.docker.io/bitnamicharts/redis
+# Deployment target: Tart VM (ARM64 / Apple Silicon)
+# Purpose: Shared cache layer for the e-commerce platform.
+#          Used for session storage, rate limiting, product catalog cache,
+#          cart TTL data, and distributed locks.
+# Strategy: Standalone (no replication). Cache-only -- no persistence.
+#           Data loss on restart is acceptable by design.
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# Image
+# ---------------------------------------------------------------------------
+image:
+  registry: docker.io
+  repository: bitnami/redis
+  tag: "7.4.2-debian-12-r0"           # Multi-arch (includes linux/arm64)
+  pullPolicy: IfNotPresent
+
+# ---------------------------------------------------------------------------
+# Architecture - standalone (single master, no replicas)
+# ---------------------------------------------------------------------------
+architecture: standalone
+
+# ---------------------------------------------------------------------------
+# Authentication
+# ---------------------------------------------------------------------------
+auth:
+  enabled: true
+  password: "changeme-redis"
+  # Recommended: use an external secret
+  # existingSecret: "redis-credentials"
+  # existingSecretPasswordKey: "redis-password"
+
+# ---------------------------------------------------------------------------
+# Master configuration
+# ---------------------------------------------------------------------------
+master:
+  # -- Redis configuration overrides ----------------------------------------
+  configuration: |
+    # --- Memory policy -------------------------------------------------------
+    # Total container limit is 256Mi; reserve ~30Mi for overhead/OS.
+    maxmemory 220mb
+    maxmemory-policy allkeys-lru          # Evict any key via LRU when full
+
+    # --- Persistence (disabled - cache only) ----------------------------------
+    save ""                               # Disable RDB snapshots
+    appendonly no                          # Disable AOF
+
+    # --- Connection -----------------------------------------------------------
+    maxclients 1000
+    timeout 300                           # Close idle client after 5 min
+    tcp-keepalive 60
+
+    # --- Performance ----------------------------------------------------------
+    hz 10                                 # Server timer frequency
+    lazyfree-lazy-eviction yes            # Async eviction to avoid latency spikes
+    lazyfree-lazy-expire yes
+    lazyfree-lazy-server-del yes
+
+    # --- Logging (dev/staging) ------------------------------------------------
+    loglevel notice
+
+  # -- Resources (sized for Tart VM) ----------------------------------------
+  resources:
+    requests:
+      memory: 128Mi
+      cpu: 50m
+    limits:
+      memory: 256Mi
+      cpu: 100m
+
+  # -- Persistence (off) ----------------------------------------------------
+  persistence:
+    enabled: false
+
+  # -- Pod settings ----------------------------------------------------------
+  nodeSelector:
+    kubernetes.io/arch: arm64
+
+  podSecurityContext:
+    enabled: true
+    fsGroup: 1001
+
+  containerSecurityContext:
+    enabled: true
+    runAsUser: 1001
+    runAsNonRoot: true
+
+# ---------------------------------------------------------------------------
+# Disable replica (standalone mode)
+# ---------------------------------------------------------------------------
+replica:
+  replicaCount: 0
+
+# ---------------------------------------------------------------------------
+# Metrics - Prometheus exporter sidecar
+# ---------------------------------------------------------------------------
+metrics:
+  enabled: true
+  image:
+    registry: docker.io
+    repository: bitnami/redis-exporter
+    tag: "1.66.0-debian-12-r0"
+  resources:
+    requests:
+      memory: 16Mi
+      cpu: 10m
+    limits:
+      memory: 32Mi
+      cpu: 50m
+
+# ---------------------------------------------------------------------------
+# Network policy (optional - enable if CNI supports it)
+# ---------------------------------------------------------------------------
+networkPolicy:
+  enabled: false

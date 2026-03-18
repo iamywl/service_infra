@@ -1,0 +1,43 @@
+# -----------------------------------------------------------------------------
+# Pod Security Standards - Restricted Level
+#
+# This file serves as a reference and can be applied as a patch to namespaces.
+# The actual PSS labels are also set in namespaces.yaml. This file is useful
+# for applying PSS to namespaces independently or verifying compliance.
+#
+# Restricted profile enforces:
+# - No privilege escalation
+# - No host namespaces (hostPID, hostIPC, hostNetwork)
+# - No host ports
+# - No privileged containers
+# - Must run as non-root
+# - Restricted volume types
+# - Restricted seccomp profiles
+# - No capabilities beyond NET_BIND_SERVICE
+# -----------------------------------------------------------------------------
+
+# Apply restricted PSS to ecommerce namespace
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ecommerce
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/audit-version: latest
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/warn-version: latest
+---
+# Apply restricted PSS to ecommerce-data namespace
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ecommerce-data
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/audit-version: latest
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/warn-version: latest

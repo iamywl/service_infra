@@ -1,0 +1,486 @@
+# -----------------------------------------------------------------------------
+# CiliumNetworkPolicy per microservice
+#
+# Each policy defines the minimum ingress/egress rules required by the service.
+# All services live in the "ecommerce" namespace; data services live in
+# "ecommerce-data". Cross-namespace access uses namespace selectors.
+# -----------------------------------------------------------------------------
+
+# =============================================================================
+# user-service
+# Ingress: api-gateway
+# Egress:  postgresql, redis (in ecommerce-data)
+# =============================================================================
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: user-service-policy
+  namespace: ecommerce
+  labels:
+    app.kubernetes.io/name: user-service
+    app.kubernetes.io/part-of: ecommerce-platform
+spec:
+  description: "Network policy for user-service"
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: user-service
+  ingress:
+    # Allow traffic from api-gateway
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: api-gateway
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    # Allow egress to PostgreSQL in ecommerce-data
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: postgresql
+            io.kubernetes.pod.namespace: ecommerce-data
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    # Allow egress to Redis in ecommerce-data
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: redis
+            io.kubernetes.pod.namespace: ecommerce-data
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+---
+# =============================================================================
+# product-service
+# Ingress: api-gateway, order-service
+# Egress:  postgresql, redis, rabbitmq (in ecommerce-data)
+# =============================================================================
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: product-service-policy
+  namespace: ecommerce
+  labels:
+    app.kubernetes.io/name: product-service
+    app.kubernetes.io/part-of: ecommerce-platform
+spec:
+  description: "Network policy for product-service"
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: product-service
+  ingress:
+    # Allow traffic from api-gateway and order-service
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: api-gateway
+        - matchLabels:
+            app.kubernetes.io/name: order-service
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    # PostgreSQL
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: postgresql
+            io.kubernetes.pod.namespace: ecommerce-data
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    # Redis
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: redis
+            io.kubernetes.pod.namespace: ecommerce-data
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+    # RabbitMQ (AMQP)
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: rabbitmq
+            io.kubernetes.pod.namespace: ecommerce-data
+      toPorts:
+        - ports:
+            - port: "5672"
+              protocol: TCP
+---
+# =============================================================================
+# order-service
+# Ingress: api-gateway
+# Egress:  postgresql, redis, rabbitmq, product-service, user-service
+# =============================================================================
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: order-service-policy
+  namespace: ecommerce
+  labels:
+    app.kubernetes.io/name: order-service
+    app.kubernetes.io/part-of: ecommerce-platform
+spec:
+  description: "Network policy for order-service"
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: order-service
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: api-gateway
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    # PostgreSQL
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: postgresql
+            io.kubernetes.pod.namespace: ecommerce-data
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    # Redis
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: redis
+            io.kubernetes.pod.namespace: ecommerce-data
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+    # RabbitMQ
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: rabbitmq
+            io.kubernetes.pod.namespace: ecommerce-data
+      toPorts:
+        - ports:
+            - port: "5672"
+              protocol: TCP
+    # product-service (inter-service call)
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: product-service
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # user-service (inter-service call)
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: user-service
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+---
+# =============================================================================
+# payment-service
+# Ingress: api-gateway
+# Egress:  postgresql, redis, rabbitmq, external PG endpoints
+# =============================================================================
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: payment-service-policy
+  namespace: ecommerce
+  labels:
+    app.kubernetes.io/name: payment-service
+    app.kubernetes.io/part-of: ecommerce-platform
+spec:
+  description: "Network policy for payment-service"
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: payment-service
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: api-gateway
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    # PostgreSQL
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: postgresql
+            io.kubernetes.pod.namespace: ecommerce-data
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    # Redis
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: redis
+            io.kubernetes.pod.namespace: ecommerce-data
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+    # RabbitMQ
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: rabbitmq
+            io.kubernetes.pod.namespace: ecommerce-data
+      toPorts:
+        - ports:
+            - port: "5672"
+              protocol: TCP
+    # External payment gateway endpoints (HTTPS)
+    # Update CIDR blocks to match your payment provider IPs
+    - toCIDR:
+        - 0.0.0.0/0
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+---
+# =============================================================================
+# delivery-service
+# Ingress: api-gateway
+# Egress:  postgresql, redis, rabbitmq, external carrier APIs
+# =============================================================================
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: delivery-service-policy
+  namespace: ecommerce
+  labels:
+    app.kubernetes.io/name: delivery-service
+    app.kubernetes.io/part-of: ecommerce-platform
+spec:
+  description: "Network policy for delivery-service"
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: delivery-service
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: api-gateway
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    # PostgreSQL
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: postgresql
+            io.kubernetes.pod.namespace: ecommerce-data
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    # Redis
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: redis
+            io.kubernetes.pod.namespace: ecommerce-data
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+    # RabbitMQ
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: rabbitmq
+            io.kubernetes.pod.namespace: ecommerce-data
+      toPorts:
+        - ports:
+            - port: "5672"
+              protocol: TCP
+    # External carrier APIs (HTTPS)
+    # Update CIDR blocks to match your carrier provider IPs
+    - toCIDR:
+        - 0.0.0.0/0
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+---
+# =============================================================================
+# search-service
+# Ingress: api-gateway
+# Egress:  elasticsearch, redis, rabbitmq (in ecommerce-data)
+# =============================================================================
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: search-service-policy
+  namespace: ecommerce
+  labels:
+    app.kubernetes.io/name: search-service
+    app.kubernetes.io/part-of: ecommerce-platform
+spec:
+  description: "Network policy for search-service"
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: search-service
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: api-gateway
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    # Elasticsearch
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: elasticsearch
+            io.kubernetes.pod.namespace: ecommerce-data
+      toPorts:
+        - ports:
+            - port: "9200"
+              protocol: TCP
+    # Redis
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: redis
+            io.kubernetes.pod.namespace: ecommerce-data
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+    # RabbitMQ
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: rabbitmq
+            io.kubernetes.pod.namespace: ecommerce-data
+      toPorts:
+        - ports:
+            - port: "5672"
+              protocol: TCP
+---
+# =============================================================================
+# review-service
+# Ingress: api-gateway
+# Egress:  postgresql, redis, rabbitmq, order-service
+# =============================================================================
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: review-service-policy
+  namespace: ecommerce
+  labels:
+    app.kubernetes.io/name: review-service
+    app.kubernetes.io/part-of: ecommerce-platform
+spec:
+  description: "Network policy for review-service"
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: review-service
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: api-gateway
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    # PostgreSQL
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: postgresql
+            io.kubernetes.pod.namespace: ecommerce-data
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    # Redis
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: redis
+            io.kubernetes.pod.namespace: ecommerce-data
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+    # RabbitMQ
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: rabbitmq
+            io.kubernetes.pod.namespace: ecommerce-data
+      toPorts:
+        - ports:
+            - port: "5672"
+              protocol: TCP
+    # order-service (verify purchase before review)
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: order-service
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+---
+# =============================================================================
+# notification-service
+# Ingress: none except RabbitMQ consumer (handled via egress to RabbitMQ)
+# Egress:  postgresql, redis, rabbitmq, external SMS/email APIs
+# =============================================================================
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: notification-service-policy
+  namespace: ecommerce
+  labels:
+    app.kubernetes.io/name: notification-service
+    app.kubernetes.io/part-of: ecommerce-platform
+spec:
+  description: "Network policy for notification-service (consumer-only, no ingress)"
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: notification-service
+  # No ingress rules - notification-service is a consumer that pulls from RabbitMQ.
+  # It does not expose an HTTP endpoint for other services.
+  ingress: []
+  egress:
+    # PostgreSQL
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: postgresql
+            io.kubernetes.pod.namespace: ecommerce-data
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    # Redis
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: redis
+            io.kubernetes.pod.namespace: ecommerce-data
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+    # RabbitMQ (consumer connection)
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: rabbitmq
+            io.kubernetes.pod.namespace: ecommerce-data
+      toPorts:
+        - ports:
+            - port: "5672"
+              protocol: TCP
+    # External SMS/email provider APIs (HTTPS)
+    - toCIDR:
+        - 0.0.0.0/0
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "587"
+              protocol: TCP

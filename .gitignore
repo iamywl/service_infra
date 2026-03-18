@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# 환경 변수 (프로덕션 시크릿)
+.env
+.env.*
+!.env.example
+
+# Kubernetes 시크릿 (암호화되지 않은 원본)
+*-secrets.yaml
+!environments/dev/secrets.yaml
+!**/sealed-secrets.yaml
+
+# Helm
+*.tgz
+charts/
+
+# Docker
+docker-compose.override.yml
+
+# 테스트 / 커버리지
+.coverage
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+
+# 로그
+*.log
+
+# kubeconfig (민감 정보)
+kubeconfig/
+*.kubeconfig

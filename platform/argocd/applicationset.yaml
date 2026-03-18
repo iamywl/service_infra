@@ -1,0 +1,94 @@
+# ArgoCD ApplicationSet - 전체 서비스를 환경별로 자동 생성
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: ecommerce-services
+  namespace: argocd
+spec:
+  generators:
+    - matrix:
+        generators:
+          # 환경 목록
+          - list:
+              elements:
+                - env: dev
+                  cluster: dev-cluster
+                  namespace: ecommerce
+                  autoSync: "true"
+                - env: staging
+                  cluster: staging-cluster
+                  namespace: ecommerce
+                  autoSync: "false"
+                - env: prod
+                  cluster: prod-cluster
+                  namespace: ecommerce
+                  autoSync: "false"
+          # 서비스 목록
+          - list:
+              elements:
+                - service: user-service
+                - service: product-service
+                - service: order-service
+                - service: payment-service
+                - service: delivery-service
+                - service: search-service
+                - service: review-service
+                - service: notification-service
+  template:
+    metadata:
+      name: "{{env}}-{{service}}"
+      labels:
+        environment: "{{env}}"
+        service: "{{service}}"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/ywlee/service_infra.git
+        targetRevision: main
+        path: "services/{{service}}/helm"
+        helm:
+          valueFiles:
+            - values.yaml
+            - "values-{{env}}.yaml"
+      destination:
+        server: "{{cluster}}"
+        namespace: "{{namespace}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - PruneLast=true
+---
+# 데이터 레이어 Application (환경별)
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: ecommerce-data
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - env: dev
+            cluster: dev-cluster
+          - env: staging
+            cluster: staging-cluster
+          - env: prod
+            cluster: prod-cluster
+  template:
+    metadata:
+      name: "{{env}}-data-layer"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/ywlee/service_infra.git
+        targetRevision: main
+        path: "environments/{{env}}"
+      destination:
+        server: "{{cluster}}"
+        namespace: ecommerce-data
+      syncPolicy:
+        syncOptions:
+          - CreateNamespace=true

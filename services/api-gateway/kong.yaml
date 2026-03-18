@@ -1,0 +1,42 @@
+# Kong API Gateway 설정
+# Chart: kong/kong
+# 설치: helm install kong kong/kong -n ecommerce -f kong.yaml
+
+image:
+  repository: kong
+  tag: "3.8"
+
+env:
+  database: "off"  # DB-less mode (선언적 설정)
+  proxy_access_log: "/dev/stdout"
+  admin_access_log: "/dev/stdout"
+  proxy_error_log: "/dev/stderr"
+  admin_error_log: "/dev/stderr"
+
+proxy:
+  type: ClusterIP
+  http:
+    enabled: true
+    containerPort: 8000
+  tls:
+    enabled: false
+
+admin:
+  enabled: true
+  type: ClusterIP
+  http:
+    containerPort: 8001
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+# DB-less 모드 선언적 설정
+dblessConfig:
+  configMap: kong-declarative-config
+
+replicaCount: 2

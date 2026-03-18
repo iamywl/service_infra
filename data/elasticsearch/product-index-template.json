@@ -1,0 +1,234 @@
+{
+  "_comment": [
+    "Elasticsearch index template for e-commerce product search.",
+    "Requires the analysis-nori plugin to be installed.",
+    "",
+    "Apply with:",
+    "  curl -X PUT 'http://elasticsearch:9200/_index_template/products' \\",
+    "       -H 'Content-Type: application/json' -d @product-index-template.json"
+  ],
+
+  "index_patterns": ["products-*"],
+  "priority": 100,
+
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0,
+      "refresh_interval": "5s",
+
+      "analysis": {
+        "tokenizer": {
+          "nori_tokenizer_mixed": {
+            "type": "nori_tokenizer",
+            "decompound_mode": "mixed",
+            "discard_punctuation": true
+          },
+          "edge_ngram_tokenizer": {
+            "type": "edge_ngram",
+            "min_gram": 1,
+            "max_gram": 20,
+            "token_chars": ["letter", "digit"]
+          }
+        },
+
+        "filter": {
+          "nori_pos_filter": {
+            "type": "nori_part_of_speech",
+            "stoptags": [
+              "E", "IC", "J", "MAG", "MAJ",
+              "MM", "SP", "SSC", "SSO", "SC",
+              "SE", "XPN", "XSA", "XSN", "XSV",
+              "UNA", "NA", "VSV"
+            ]
+          },
+          "nori_readingform_filter": {
+            "type": "nori_readingform"
+          },
+          "korean_synonym_filter": {
+            "type": "synonym",
+            "lenient": true,
+            "synonyms": [
+              "핸드폰, 스마트폰, 휴대폰, 모바일폰",
+              "노트북, 랩탑, 랩톱",
+              "이어폰, 이어버드, 이어팟",
+              "헤드폰, 헤드셋",
+              "티셔츠, 티, 반팔",
+              "청바지, 데님, 진",
+              "운동화, 스니커즈, 런닝화",
+              "가방, 백",
+              "지갑, 월렛",
+              "화장품, 코스메틱",
+              "선크림, 자외선차단제, 썬크림, 선블록",
+              "냉장고, 냉동고, 김치냉장고",
+              "세탁기, 워싱머신",
+              "에어컨, 에어컨디셔너, 냉방기",
+              "TV, 텔레비전, 티비",
+              "충전기, 어댑터, 충전케이블"
+            ]
+          },
+          "edge_ngram_filter": {
+            "type": "edge_ngram",
+            "min_gram": 1,
+            "max_gram": 20
+          },
+          "lowercase_filter": {
+            "type": "lowercase"
+          },
+          "trim_filter": {
+            "type": "trim"
+          }
+        },
+
+        "analyzer": {
+          "korean_analyzer": {
+            "type": "custom",
+            "tokenizer": "nori_tokenizer_mixed",
+            "filter": [
+              "nori_pos_filter",
+              "nori_readingform_filter",
+              "lowercase_filter",
+              "trim_filter",
+              "korean_synonym_filter"
+            ]
+          },
+          "korean_search_analyzer": {
+            "type": "custom",
+            "tokenizer": "nori_tokenizer_mixed",
+            "filter": [
+              "nori_pos_filter",
+              "nori_readingform_filter",
+              "lowercase_filter",
+              "trim_filter",
+              "korean_synonym_filter"
+            ]
+          },
+          "autocomplete_analyzer": {
+            "type": "custom",
+            "tokenizer": "nori_tokenizer_mixed",
+            "filter": [
+              "nori_pos_filter",
+              "nori_readingform_filter",
+              "lowercase_filter",
+              "edge_ngram_filter"
+            ]
+          },
+          "autocomplete_search_analyzer": {
+            "type": "custom",
+            "tokenizer": "nori_tokenizer_mixed",
+            "filter": [
+              "nori_pos_filter",
+              "nori_readingform_filter",
+              "lowercase_filter"
+            ]
+          }
+        }
+      }
+    },
+
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "product_id": {
+          "type": "keyword"
+        },
+        "name": {
+          "type": "text",
+          "analyzer": "korean_analyzer",
+          "search_analyzer": "korean_search_analyzer",
+          "fields": {
+            "keyword": {
+              "type": "keyword",
+              "ignore_above": 256
+            },
+            "autocomplete": {
+              "type": "text",
+              "analyzer": "autocomplete_analyzer",
+              "search_analyzer": "autocomplete_search_analyzer"
+            }
+          }
+        },
+        "description": {
+          "type": "text",
+          "analyzer": "korean_analyzer",
+          "search_analyzer": "korean_search_analyzer"
+        },
+        "category": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "keyword" },
+            "name": {
+              "type": "text",
+              "analyzer": "korean_analyzer",
+              "fields": {
+                "keyword": { "type": "keyword" }
+              }
+            },
+            "path": {
+              "type": "keyword"
+            }
+          }
+        },
+        "brand": {
+          "type": "text",
+          "analyzer": "korean_analyzer",
+          "fields": {
+            "keyword": {
+              "type": "keyword"
+            },
+            "autocomplete": {
+              "type": "text",
+              "analyzer": "autocomplete_analyzer",
+              "search_analyzer": "autocomplete_search_analyzer"
+            }
+          }
+        },
+        "price": {
+          "type": "scaled_float",
+          "scaling_factor": 100
+        },
+        "sale_price": {
+          "type": "scaled_float",
+          "scaling_factor": 100
+        },
+        "currency": {
+          "type": "keyword"
+        },
+        "rating": {
+          "type": "object",
+          "properties": {
+            "average": { "type": "half_float" },
+            "count": { "type": "integer" }
+          }
+        },
+        "tags": {
+          "type": "text",
+          "analyzer": "korean_analyzer",
+          "fields": {
+            "keyword": {
+              "type": "keyword"
+            }
+          }
+        },
+        "status": {
+          "type": "keyword"
+        },
+        "sku_count": {
+          "type": "integer"
+        },
+        "in_stock": {
+          "type": "boolean"
+        },
+        "total_sales": {
+          "type": "long"
+        },
+        "created_at": {
+          "type": "date"
+        },
+        "updated_at": {
+          "type": "date"
+        }
+      }
+    }
+  }
+}

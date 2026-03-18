@@ -1,0 +1,55 @@
+"""
+Notification Service FastAPI 애플리케이션
+"""
+import asyncio
+from contextlib import asynccontextmanager
+
+import structlog
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from src.api.v1 import notifications, preferences
+from src.config import get_settings
+from src.events.consumer import start_consumer
+
+logger = structlog.get_logger()
+settings = get_settings()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """애플리케이션 라이프사이클 관리"""
+    logger.info("notification_service_starting", service=settings.SERVICE_NAME)
+
+    # RabbitMQ 컨슈머 시작 (이벤트 드리븐 핵심)
+    consumer_task = asyncio.create_task(start_consumer())
+
+    yield
+
+    consumer_task.cancel()
+    logger.info("notification_service_stopped")
+
+
+app = FastAPI(
+    title="Notification Service",
+    description="알림 마이크로서비스 (Push, SMS, Email, 카카오 알림톡)",
+    version=settings.SERVICE_VERSION,
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# API 라우터 등록
+app.include_router(notifications.router, prefix="/api/v1")
+app.include_router(preferences.router, prefix="/api/v1")
+
+
+@app.get("/health")
+async def health_check():
+    return {"status": "healthy", "service": settings.SERVICE_NAME}

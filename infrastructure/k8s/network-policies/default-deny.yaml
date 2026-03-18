@@ -1,0 +1,52 @@
+# -----------------------------------------------------------------------------
+# Default Deny - CiliumNetworkPolicy
+#
+# Deny all ingress and egress traffic in the ecommerce namespace by default.
+# Each service must have an explicit allow policy to communicate.
+# This follows the zero-trust networking model.
+#
+# In Cilium, selecting endpoints with an empty endpointSelector and providing
+# no ingress/egress rules effectively denies all traffic not explicitly allowed
+# by other policies.
+# -----------------------------------------------------------------------------
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: ecommerce
+  labels:
+    app.kubernetes.io/part-of: ecommerce-platform
+    policy.cilium.io/type: default-deny
+spec:
+  description: "Default deny all ingress and egress in ecommerce namespace"
+  # Select all endpoints in the namespace
+  endpointSelector: {}
+  # Empty ingress rule list = deny all ingress
+  ingress: []
+  # Empty egress rule list = deny all egress
+  egress: []
+---
+# Allow DNS resolution for all pods (required for service discovery)
+# Without this, no pod can resolve service names after default deny is applied.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-dns
+  namespace: ecommerce
+  labels:
+    app.kubernetes.io/part-of: ecommerce-platform
+    policy.cilium.io/type: infrastructure
+spec:
+  description: "Allow DNS resolution for all pods in ecommerce namespace"
+  endpointSelector: {}
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP

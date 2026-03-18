@@ -1,0 +1,30 @@
+# notification-service 프로덕션 환경 설정
+replicaCount: 2
+
+image:
+  tag: "stable"
+
+resources:
+  limits:
+    cpu: "1"
+    memory: 1Gi
+  requests:
+    cpu: 250m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 15
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+commonEnv:
+  LOG_LEVEL: "WARNING"
+  LOG_FORMAT: "json"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger-collector.monitoring:4317"
+  OTEL_SERVICE_NAME: "notification-service"
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1

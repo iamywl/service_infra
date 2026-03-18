@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" font-family="'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif">
+  <defs>
+    <linearGradient id="bg6" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0f172a"/>
+      <stop offset="100%" style="stop-color:#1e293b"/>
+    </linearGradient>
+    <marker id="a6g" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+      <path d="M0,0 L7,2.5 L0,5" fill="#10b981"/>
+    </marker>
+    <marker id="a6r" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+      <path d="M0,0 L7,2.5 L0,5" fill="#ef4444"/>
+    </marker>
+    <marker id="a6y" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+      <path d="M0,0 L7,2.5 L0,5" fill="#f59e0b"/>
+    </marker>
+    <filter id="sh6" x="-3%" y="-3%" width="106%" height="110%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#000" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="820" fill="url(#bg6)" rx="12"/>
+
+  <text x="600" y="38" text-anchor="middle" fill="#f8fafc" font-size="22" font-weight="700">Security &amp; Network Policy Architecture</text>
+  <text x="600" y="58" text-anchor="middle" fill="#94a3b8" font-size="12">Zero Trust Networking · Cilium eBPF · Pod Security Standards restricted · RBAC least-privilege</text>
+
+  <!-- Legend -->
+  <rect x="30" y="70" width="480" height="30" rx="5" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <line x1="50" y1="87" x2="80" y2="87" stroke="#10b981" stroke-width="2" marker-end="url(#a6g)"/>
+  <text x="88" y="91" fill="#94a3b8" font-size="9">Allowed</text>
+  <line x1="140" y1="87" x2="170" y2="87" stroke="#ef4444" stroke-width="2" stroke-dasharray="3,3"/>
+  <text x="178" y="91" fill="#94a3b8" font-size="9">Denied (default)</text>
+  <rect x="250" y="79" width="14" height="14" rx="2" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+  <text x="272" y="91" fill="#94a3b8" font-size="9">ecommerce ns</text>
+  <rect x="360" y="79" width="14" height="14" rx="2" fill="#451a03" stroke="#f59e0b" stroke-width="1"/>
+  <text x="382" y="91" fill="#94a3b8" font-size="9">ecommerce-data ns</text>
+  <rect x="480" y="79" width="14" height="14" rx="2" fill="#1e1b4b" stroke="#a78bfa" stroke-width="1"/>
+  <text x="502" y="91" fill="#94a3b8" font-size="9">monitoring ns</text>
+
+  <!-- Default Deny Banner -->
+  <rect x="30" y="108" width="1140" height="24" rx="5" fill="#450a0a" stroke="#ef4444" stroke-width="1"/>
+  <text x="600" y="124" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="700">DEFAULT: All Ingress &amp; Egress DENIED — only explicitly allowed traffic passes</text>
+
+  <!-- ecommerce namespace -->
+  <rect x="30" y="145" width="780" height="340" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
+  <text x="50" y="167" fill="#34d399" font-size="12" font-weight="700">namespace: ecommerce</text>
+  <text x="760" y="167" text-anchor="end" fill="#064e3b" font-size="9">PSS: restricted (enforce)</text>
+
+  <!-- Services in ecommerce -->
+  <rect x="50" y="180" width="108" height="50" rx="5" fill="#064e3b" stroke="#10b981" stroke-width="1" filter="sh6"/>
+  <text x="104" y="200" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="600">User</text>
+  <text x="104" y="216" text-anchor="middle" fill="#64748b" font-size="7">:8080</text>
+
+  <rect x="170" y="180" width="108" height="50" rx="5" fill="#064e3b" stroke="#10b981" stroke-width="1" filter="sh6"/>
+  <text x="224" y="200" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="600">Product</text>
+  <text x="224" y="216" text-anchor="middle" fill="#64748b" font-size="7">:8080</text>
+
+  <rect x="290" y="180" width="108" height="50" rx="5" fill="#064e3b" stroke="#fbbf24" stroke-width="1.5" filter="sh6"/>
+  <text x="344" y="200" text-anchor="middle" fill="#fcd34d" font-size="10" font-weight="700">Order</text>
+  <text x="344" y="216" text-anchor="middle" fill="#64748b" font-size="7">:8080 (Saga)</text>
+
+  <rect x="410" y="180" width="108" height="50" rx="5" fill="#064e3b" stroke="#10b981" stroke-width="1" filter="sh6"/>
+  <text x="464" y="200" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="600">Payment</text>
+  <text x="464" y="216" text-anchor="middle" fill="#64748b" font-size="7">:8080</text>
+
+  <rect x="50" y="245" width="108" height="50" rx="5" fill="#064e3b" stroke="#10b981" stroke-width="1" filter="sh6"/>
+  <text x="104" y="265" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="600">Delivery</text>
+  <text x="104" y="281" text-anchor="middle" fill="#64748b" font-size="7">:8080</text>
+
+  <rect x="170" y="245" width="108" height="50" rx="5" fill="#064e3b" stroke="#10b981" stroke-width="1" filter="sh6"/>
+  <text x="224" y="265" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="600">Search</text>
+  <text x="224" y="281" text-anchor="middle" fill="#64748b" font-size="7">:8080</text>
+
+  <rect x="290" y="245" width="108" height="50" rx="5" fill="#064e3b" stroke="#10b981" stroke-width="1" filter="sh6"/>
+  <text x="344" y="265" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="600">Review</text>
+  <text x="344" y="281" text-anchor="middle" fill="#64748b" font-size="7">:8080</text>
+
+  <rect x="410" y="245" width="108" height="50" rx="5" fill="#064e3b" stroke="#10b981" stroke-width="1" filter="sh6"/>
+  <text x="464" y="265" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="600">Notification</text>
+  <text x="464" y="281" text-anchor="middle" fill="#64748b" font-size="7">consumer only</text>
+
+  <!-- HTTP Ingress rules -->
+  <rect x="540" y="180" width="260" height="120" rx="5" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+  <text x="555" y="198" fill="#60a5fa" font-size="10" font-weight="600">Ingress Rules (HTTP :8080)</text>
+  <text x="555" y="216" fill="#64748b" font-size="8">Ingress Controller → api-gateway</text>
+  <text x="555" y="230" fill="#64748b" font-size="8">api-gateway → user, product, order, payment,</text>
+  <text x="555" y="244" fill="#64748b" font-size="8">  delivery, search, review</text>
+  <text x="555" y="262" fill="#fbbf24" font-size="8" font-weight="600">Cross-Service HTTP:</text>
+  <text x="555" y="276" fill="#64748b" font-size="8">order → product (inventory reserve/release)</text>
+  <text x="555" y="290" fill="#64748b" font-size="8">review → order (purchase verification)</text>
+
+  <!-- Egress rules -->
+  <rect x="50" y="310" width="750" height="80" rx="5" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+  <text x="65" y="328" fill="#f59e0b" font-size="10" font-weight="600">Egress Rules</text>
+  <text x="65" y="346" fill="#64748b" font-size="8">ALL services → PostgreSQL (:5432), Redis (:6379), RabbitMQ (:5672) via ecommerce-data namespace</text>
+  <text x="65" y="360" fill="#64748b" font-size="8">search-service → Elasticsearch (:9200) ONLY (no other service can access ES)</text>
+  <text x="65" y="374" fill="#64748b" font-size="8">payment, delivery, notification → External HTTPS (:443) for PG, carrier, Kakao APIs</text>
+  <text x="65" y="388" fill="#64748b" font-size="8">ALL pods → kube-dns (:53 TCP/UDP) for service discovery</text>
+
+  <!-- ecommerce-data namespace -->
+  <rect x="30" y="500" width="780" height="155" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="1"/>
+  <text x="50" y="522" fill="#fbbf24" font-size="12" font-weight="700">namespace: ecommerce-data</text>
+  <text x="760" y="522" text-anchor="end" fill="#713f12" font-size="9">PSS: restricted (enforce)</text>
+
+  <rect x="50" y="535" width="150" height="50" rx="5" fill="#451a03" stroke="#f59e0b" stroke-width="1" filter="sh6"/>
+  <text x="125" y="555" text-anchor="middle" fill="#fcd34d" font-size="10" font-weight="600">PostgreSQL</text>
+  <text x="125" y="571" text-anchor="middle" fill="#92400e" font-size="8">:5432</text>
+
+  <rect x="215" y="535" width="130" height="50" rx="5" fill="#451a03" stroke="#f59e0b" stroke-width="1" filter="sh6"/>
+  <text x="280" y="555" text-anchor="middle" fill="#fcd34d" font-size="10" font-weight="600">Redis</text>
+  <text x="280" y="571" text-anchor="middle" fill="#92400e" font-size="8">:6379</text>
+
+  <rect x="360" y="535" width="150" height="50" rx="5" fill="#451a03" stroke="#f59e0b" stroke-width="1" filter="sh6"/>
+  <text x="435" y="555" text-anchor="middle" fill="#fcd34d" font-size="10" font-weight="600">RabbitMQ</text>
+  <text x="435" y="571" text-anchor="middle" fill="#92400e" font-size="8">:5672 / :15672</text>
+
+  <rect x="525" y="535" width="165" height="50" rx="5" fill="#451a03" stroke="#f59e0b" stroke-width="1" filter="sh6"/>
+  <text x="607" y="555" text-anchor="middle" fill="#fcd34d" font-size="10" font-weight="600">Elasticsearch</text>
+  <text x="607" y="571" text-anchor="middle" fill="#92400e" font-size="8">:9200 / :9300</text>
+
+  <rect x="50" y="595" width="640" height="50" rx="5" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+  <text x="65" y="613" fill="#f59e0b" font-size="10" font-weight="600">Data Layer Ingress Rules</text>
+  <text x="65" y="629" fill="#64748b" font-size="8">PostgreSQL ← 7 services (:5432) · Redis ← all ecommerce (:6379) · RabbitMQ ← all ecommerce (:5672) + monitoring (:15672)</text>
+  <text x="65" y="641" fill="#64748b" font-size="8">Elasticsearch ← search-service ONLY (:9200) · Inter-node: RabbitMQ (:4369,:25672) · ES (:9300)</text>
+
+  <!-- Monitoring namespace -->
+  <rect x="830" y="145" width="340" height="145" rx="8" fill="#0f172a" stroke="#a78bfa" stroke-width="1"/>
+  <text x="850" y="167" fill="#a78bfa" font-size="12" font-weight="700">namespace: monitoring</text>
+
+  <rect x="845" y="180" width="135" height="40" rx="5" fill="#1e1b4b" stroke="#a78bfa" stroke-width="1" filter="sh6"/>
+  <text x="912" y="200" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="600">Prometheus</text>
+  <text x="912" y="214" text-anchor="middle" fill="#64748b" font-size="7">scraper</text>
+
+  <rect x="995" y="180" width="160" height="40" rx="5" fill="#1e1b4b" stroke="#a78bfa" stroke-width="1" filter="sh6"/>
+  <text x="1075" y="200" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="600">Grafana + Alert</text>
+  <text x="1075" y="214" text-anchor="middle" fill="#64748b" font-size="7">dashboard + webhook</text>
+
+  <rect x="845" y="233" width="310" height="45" rx="5" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+  <text x="860" y="250" fill="#a78bfa" font-size="9" font-weight="600">Prometheus Scrape Targets:</text>
+  <text x="860" y="266" fill="#64748b" font-size="8">Services (:9090 /metrics) · PG (:9187) · Redis (:9121) · RabbitMQ (:15692) · ES (:9114)</text>
+
+  <!-- Allowed connections: monitoring → services -->
+  <line x1="845" y1="200" x2="810" y2="200" stroke="#a78bfa" stroke-width="1" stroke-dasharray="3,2"/>
+  <line x1="810" y1="200" x2="810" y2="420" stroke="#a78bfa" stroke-width="1" stroke-dasharray="3,2"/>
+  <line x1="810" y1="350" x2="530" y2="350" stroke="#a78bfa" stroke-width="1" stroke-dasharray="3,2"/>
+  <line x1="810" y1="555" x2="700" y2="555" stroke="#a78bfa" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="815" y="300" fill="#7c3aed" font-size="7" transform="rotate(90, 815, 300)">metrics scrape</text>
+
+  <!-- RBAC Section -->
+  <rect x="830" y="310" width="340" height="175" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+  <text x="850" y="332" fill="#38bdf8" font-size="12" font-weight="700">RBAC (Least Privilege)</text>
+
+  <text x="850" y="355" fill="#94a3b8" font-size="9" font-weight="600">8 ServiceAccounts (1 per service)</text>
+  <text x="850" y="370" fill="#64748b" font-size="8">automountServiceAccountToken: false</text>
+
+  <text x="850" y="390" fill="#94a3b8" font-size="9" font-weight="600">Per-Service Roles:</text>
+  <text x="850" y="406" fill="#64748b" font-size="8">get, watch: own ConfigMap + own Secret</text>
+  <text x="850" y="420" fill="#64748b" font-size="8">order, review: +list services, endpoints</text>
+  <text x="850" y="434" fill="#64748b" font-size="8">(for cross-service discovery)</text>
+
+  <text x="850" y="454" fill="#94a3b8" font-size="9" font-weight="600">RoleBindings:</text>
+  <text x="850" y="470" fill="#64748b" font-size="8">SA:{service} → Role:{service}-role</text>
+  <text x="850" y="484" fill="#64748b" font-size="8">Scope: ecommerce namespace only</text>
+
+  <!-- Pod Security Section -->
+  <rect x="830" y="500" width="340" height="155" rx="8" fill="#0f172a" stroke="#f472b6" stroke-width="1"/>
+  <text x="850" y="522" fill="#f472b6" font-size="12" font-weight="700">Pod Security Standards</text>
+
+  <text x="850" y="545" fill="#94a3b8" font-size="9" font-weight="600">Profile: restricted (enforce + audit + warn)</text>
+  <text x="850" y="565" fill="#64748b" font-size="8">runAsNonRoot: true (UID 1000)</text>
+  <text x="850" y="580" fill="#64748b" font-size="8">readOnlyRootFilesystem: true</text>
+  <text x="850" y="595" fill="#64748b" font-size="8">allowPrivilegeEscalation: false</text>
+  <text x="850" y="610" fill="#64748b" font-size="8">drop: ALL capabilities</text>
+  <text x="850" y="625" fill="#64748b" font-size="8">seccompProfile: RuntimeDefault</text>
+  <text x="850" y="640" fill="#64748b" font-size="8">No hostNetwork / hostPID / hostIPC</text>
+
+  <!-- Secrets Management -->
+  <rect x="30" y="670" width="1140" height="140" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="50" y="695" fill="#f8fafc" font-size="13" font-weight="700">Secrets Management</text>
+
+  <rect x="50" y="710" width="280" height="85" rx="5" fill="#1e293b" stroke="#10b981" stroke-width="1"/>
+  <text x="190" y="730" text-anchor="middle" fill="#10b981" font-size="11" font-weight="600">Dev Environment</text>
+  <text x="60" y="750" fill="#64748b" font-size="9">Plain Kubernetes Secrets</text>
+  <text x="60" y="765" fill="#64748b" font-size="9">Password pattern: changeme-{service}</text>
+  <text x="60" y="780" fill="#64748b" font-size="9">changeme-postgres · changeme-redis</text>
+  <text x="60" y="793" fill="#64748b" font-size="9">changeme-rabbitmq · changeme-app</text>
+
+  <rect x="350" y="710" width="280" height="85" rx="5" fill="#1e293b" stroke="#f59e0b" stroke-width="1"/>
+  <text x="490" y="730" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="600">Staging / Prod Environment</text>
+  <text x="360" y="750" fill="#64748b" font-size="9">Bitnami Sealed Secrets</text>
+  <text x="360" y="765" fill="#64748b" font-size="9">kubeseal encrypt → SealedSecret CRD</text>
+  <text x="360" y="780" fill="#64748b" font-size="9">Git-safe (encrypted in repo)</text>
+  <text x="360" y="793" fill="#64748b" font-size="9">Decrypted only in target cluster</text>
+
+  <rect x="650" y="710" width="505" height="85" rx="5" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+  <text x="902" y="730" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="600">Network Access Control Matrix (Summary)</text>
+  <text x="660" y="750" fill="#10b981" font-size="8">ALLOW: service→own DB, service→Redis, service→RabbitMQ, Prometheus→metrics</text>
+  <text x="660" y="765" fill="#10b981" font-size="8">ALLOW: order→product (HTTP), review→order (HTTP), search→ES (HTTP)</text>
+  <text x="660" y="780" fill="#ef4444" font-size="8">DENY: service→other service DB, cross-namespace lateral movement</text>
+  <text x="660" y="793" fill="#ef4444" font-size="8">DENY: data pods→external, direct external→data pods</text>
+</svg>

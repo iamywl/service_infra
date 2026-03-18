@@ -1,0 +1,41 @@
+# Dev 환경 공통 설정
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ecommerce-common-config
+  namespace: ecommerce
+data:
+  ENVIRONMENT: "dev"
+  LOG_LEVEL: "DEBUG"
+  LOG_FORMAT: "json"
+
+  # 데이터베이스
+  DATABASE_HOST: "postgresql.ecommerce-data"
+  DATABASE_PORT: "5432"
+
+  # Redis
+  REDIS_HOST: "redis-master.ecommerce-data"
+  REDIS_PORT: "6379"
+
+  # RabbitMQ
+  RABBITMQ_HOST: "rabbitmq.ecommerce-data"
+  RABBITMQ_PORT: "5672"
+
+  # Elasticsearch
+  ELASTICSEARCH_HOST: "elasticsearch.ecommerce-data"
+  ELASTICSEARCH_PORT: "9200"
+
+  # 서비스 간 통신 URL
+  USER_SERVICE_URL: "http://user-service.ecommerce:8000"
+  PRODUCT_SERVICE_URL: "http://product-service.ecommerce:8000"
+  ORDER_SERVICE_URL: "http://order-service.ecommerce:8000"
+  PAYMENT_SERVICE_URL: "http://payment-service.ecommerce:8000"
+  DELIVERY_SERVICE_URL: "http://delivery-service.ecommerce:8000"
+  SEARCH_SERVICE_URL: "http://search-service.ecommerce:8000"
+
+  # 트레이싱
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger-collector.tracing:4317"
+
+  # JWT 설정
+  ACCESS_TOKEN_EXPIRE_MINUTES: "60"
+  JWT_ALGORITHM: "HS256"

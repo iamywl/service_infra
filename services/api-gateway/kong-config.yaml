@@ -1,0 +1,172 @@
+# Kong 선언적 설정 - 서비스 라우팅 + 플러그인
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kong-declarative-config
+  namespace: ecommerce
+data:
+  kong.yml: |
+    _format_version: "3.0"
+    _transform: true
+
+    # ========================================
+    # 서비스 정의
+    # ========================================
+    services:
+      # 사용자/인증 서비스
+      - name: user-service
+        url: http://user-service.ecommerce:8000
+        routes:
+          - name: auth-routes
+            paths:
+              - /api/v1/auth
+            strip_path: false
+          - name: user-routes
+            paths:
+              - /api/v1/users
+            strip_path: false
+
+      # 상품 서비스
+      - name: product-service
+        url: http://product-service.ecommerce:8000
+        routes:
+          - name: product-routes
+            paths:
+              - /api/v1/products
+              - /api/v1/categories
+            strip_path: false
+          - name: deal-routes
+            paths:
+              - /api/v1/deals
+            strip_path: false
+
+      # 주문 서비스
+      - name: order-service
+        url: http://order-service.ecommerce:8000
+        routes:
+          - name: cart-routes
+            paths:
+              - /api/v1/cart
+            strip_path: false
+          - name: order-routes
+            paths:
+              - /api/v1/orders
+            strip_path: false
+
+      # 결제 서비스
+      - name: payment-service
+        url: http://payment-service.ecommerce:8000
+        routes:
+          - name: payment-routes
+            paths:
+              - /api/v1/payments
+            strip_path: false
+          - name: refund-routes
+            paths:
+              - /api/v1/refunds
+            strip_path: false
+          - name: webhook-routes
+            paths:
+              - /api/v1/webhooks
+            strip_path: false
+
+      # 배송 서비스
+      - name: delivery-service
+        url: http://delivery-service.ecommerce:8000
+        routes:
+          - name: shipment-routes
+            paths:
+              - /api/v1/shipments
+              - /api/v1/shipping
+            strip_path: false
+
+      # 검색 서비스
+      - name: search-service
+        url: http://search-service.ecommerce:8000
+        routes:
+          - name: search-routes
+            paths:
+              - /api/v1/search
+            strip_path: false
+
+      # 리뷰 서비스
+      - name: review-service
+        url: http://review-service.ecommerce:8000
+        routes:
+          - name: review-routes
+            paths:
+              - /api/v1/reviews
+            strip_path: false
+
+      # 알림 서비스
+      - name: notification-service
+        url: http://notification-service.ecommerce:8000
+        routes:
+          - name: notification-routes
+            paths:
+              - /api/v1/notifications
+            strip_path: false
+
+    # ========================================
+    # 글로벌 플러그인
+    # ========================================
+    plugins:
+      # 요청 로깅
+      - name: file-log
+        config:
+          path: /dev/stdout
+          reopen: true
+
+      # CORS 설정
+      - name: cors
+        config:
+          origins:
+            - "*"
+          methods:
+            - GET
+            - POST
+            - PUT
+            - DELETE
+            - OPTIONS
+          headers:
+            - Authorization
+            - Content-Type
+            - X-Request-ID
+            - X-Idempotency-Key
+          max_age: 3600
+
+      # 레이트 리밋 (전체)
+      - name: rate-limiting
+        config:
+          minute: 300
+          policy: local
+          fault_tolerant: true
+          hide_client_headers: false
+
+      # 요청 크기 제한
+      - name: request-size-limiting
+        config:
+          allowed_payload_size: 10  # MB
+
+      # 요청 ID 주입
+      - name: correlation-id
+        config:
+          header_name: X-Request-ID
+          generator: uuid
+          echo_downstream: true
+
+    # ========================================
+    # 서비스별 플러그인 (레이트 리밋 세분화)
+    # ========================================
+    # 검색 API: 더 엄격한 레이트 리밋 (Elasticsearch 보호)
+    # Kong Admin API로 설정:
+    # curl -X POST http://kong-admin:8001/services/search-service/plugins \
+    #   --data "name=rate-limiting" \
+    #   --data "config.minute=60" \
+    #   --data "config.policy=local"
+
+    # 결제 API: 더 엄격한 레이트 리밋
+    # curl -X POST http://kong-admin:8001/services/payment-service/plugins \
+    #   --data "name=rate-limiting" \
+    #   --data "config.minute=30" \
+    #   --data "config.policy=local"

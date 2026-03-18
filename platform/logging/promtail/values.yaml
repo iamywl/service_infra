@@ -1,0 +1,34 @@
+# Promtail Helm values (각 클러스터에 DaemonSet으로 배포)
+# Chart: grafana/promtail
+# 설치: helm install promtail grafana/promtail -n logging -f values.yaml
+
+config:
+  clients:
+    # Platform 클러스터의 Loki로 전송
+    - url: http://loki.logging:3100/loki/api/v1/push
+      tenant_id: ""
+
+  snippets:
+    # 파이프라인: 서비스 이름, 네임스페이스 추출
+    pipelineStages:
+      - cri: {}
+      - json:
+          expressions:
+            level: level
+            msg: msg
+            service: service
+      - labels:
+          level:
+          service:
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 100m
+    memory: 128Mi
+
+tolerations:
+  - effect: NoSchedule
+    operator: Exists

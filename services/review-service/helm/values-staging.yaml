@@ -1,0 +1,26 @@
+# review-service 스테이징 환경 설정
+replicaCount: 2
+
+image:
+  tag: "staging"
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 256Mi
+
+autoscaling:
+  enabled: false
+
+commonEnv:
+  LOG_LEVEL: "INFO"
+  LOG_FORMAT: "json"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger-collector.monitoring:4317"
+  OTEL_SERVICE_NAME: "review-service"
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1

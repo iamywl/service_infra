@@ -1,0 +1,6 @@
+apiVersion: v2
+name: ecommerce-service
+description: 이커머스 마이크로서비스 공통 Helm chart
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

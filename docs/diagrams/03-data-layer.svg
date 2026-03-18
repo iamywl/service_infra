@@ -1,0 +1,238 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1050" font-family="'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif">
+  <defs>
+    <linearGradient id="bg3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0f172a"/>
+      <stop offset="100%" style="stop-color:#1e293b"/>
+    </linearGradient>
+    <filter id="sh3" x="-3%" y="-3%" width="106%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="1050" fill="url(#bg3)" rx="12"/>
+
+  <!-- Title -->
+  <text x="600" y="38" text-anchor="middle" fill="#f8fafc" font-size="22" font-weight="700">Data Layer Architecture</text>
+  <text x="600" y="58" text-anchor="middle" fill="#94a3b8" font-size="12">Database-per-Service Pattern · Bitnami Helm Charts · ecommerce-data namespace</text>
+
+  <!-- PostgreSQL Section -->
+  <rect x="30" y="80" width="1140" height="540" rx="10" fill="#0f172a" stroke="#3b82f6" stroke-width="1.5"/>
+  <rect x="30" y="80" width="1140" height="32" rx="10" fill="#1e3a8a"/>
+  <text x="600" y="102" text-anchor="middle" fill="#93c5fd" font-size="14" font-weight="700">PostgreSQL 16.6.0 (Bitnami) — :5432 · standalone · 7 Databases · 40+ Tables</text>
+
+  <!-- user_db -->
+  <rect x="50" y="125" width="250" height="155" rx="6" fill="#1e293b" stroke="#60a5fa" stroke-width="1" filter="sh3"/>
+  <rect x="50" y="125" width="250" height="24" rx="6" fill="#1e3a5f"/>
+  <text x="175" y="142" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">ecommerce_users</text>
+  <text x="60" y="165" fill="#94a3b8" font-size="9">users (UUID PK, email, auth_provider)</text>
+  <text x="60" y="180" fill="#94a3b8" font-size="9">addresses (FK users, label, zip_code)</text>
+  <text x="60" y="195" fill="#94a3b8" font-size="9">user_memberships (tier ENUM, points)</text>
+  <text x="60" y="210" fill="#94a3b8" font-size="9">auth_tokens (refresh, device, ip)</text>
+  <text x="60" y="230" fill="#475569" font-size="8">ENUM: auth_provider_type</text>
+  <text x="60" y="243" fill="#475569" font-size="8">ENUM: membership_tier</text>
+  <text x="60" y="258" fill="#475569" font-size="8">TRIGGER: auto updated_at</text>
+  <text x="60" y="273" fill="#334155" font-size="8">User Service 전용</text>
+
+  <!-- product_db -->
+  <rect x="315" y="125" width="270" height="155" rx="6" fill="#1e293b" stroke="#60a5fa" stroke-width="1" filter="sh3"/>
+  <rect x="315" y="125" width="270" height="24" rx="6" fill="#1e3a5f"/>
+  <text x="450" y="142" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">ecommerce_products</text>
+  <text x="325" y="165" fill="#94a3b8" font-size="9">categories (self-ref, depth, slug)</text>
+  <text x="325" y="180" fill="#94a3b8" font-size="9">products (FK category, JSONB metadata)</text>
+  <text x="325" y="195" fill="#94a3b8" font-size="9">skus (FK products, sku_code, JSONB options)</text>
+  <text x="325" y="210" fill="#94a3b8" font-size="9">inventory (FK skus, qty, reserved, warehouse)</text>
+  <text x="325" y="225" fill="#94a3b8" font-size="9">pricing_rules (discount_pct, priority, dates)</text>
+  <text x="325" y="240" fill="#94a3b8" font-size="9">deals (type ENUM, conditions JSONB)</text>
+  <text x="325" y="258" fill="#475569" font-size="8">ENUM: product_status · GIN: tags[], metadata</text>
+  <text x="325" y="273" fill="#334155" font-size="8">Product Service 전용</text>
+
+  <!-- order_db -->
+  <rect x="600" y="125" width="270" height="155" rx="6" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5" filter="sh3"/>
+  <rect x="600" y="125" width="270" height="24" rx="6" fill="#713f12"/>
+  <text x="735" y="142" text-anchor="middle" fill="#fcd34d" font-size="11" font-weight="700">ecommerce_orders</text>
+  <text x="610" y="165" fill="#94a3b8" font-size="9">orders (order_number, status ENUM, JSONB addr)</text>
+  <text x="610" y="180" fill="#94a3b8" font-size="9">order_items (FK orders, snapshot fields)</text>
+  <text x="610" y="195" fill="#94a3b8" font-size="9">cart_items (user_id+sku_id UNIQUE)</text>
+  <text x="610" y="210" fill="#94a3b8" font-size="9">order_state_history (append-only audit)</text>
+  <text x="610" y="230" fill="#475569" font-size="8">ENUM: order_status (9 states)</text>
+  <text x="610" y="243" fill="#475569" font-size="8">INDEX: (user_id), (status), (created_at DESC)</text>
+  <text x="610" y="258" fill="#475569" font-size="8">TRIGGER: auto updated_at</text>
+  <text x="610" y="273" fill="#fbbf24" font-size="8" font-weight="600">Order Service (Saga Orchestrator)</text>
+
+  <!-- payment_db -->
+  <rect x="885" y="125" width="270" height="155" rx="6" fill="#1e293b" stroke="#60a5fa" stroke-width="1" filter="sh3"/>
+  <rect x="885" y="125" width="270" height="24" rx="6" fill="#1e3a5f"/>
+  <text x="1020" y="142" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">ecommerce_payments</text>
+  <text x="895" y="165" fill="#94a3b8" font-size="9">payments (method ENUM, pg_tx_id, JSONB meta)</text>
+  <text x="895" y="180" fill="#94a3b8" font-size="9">transactions (type ENUM, append-only ledger)</text>
+  <text x="895" y="195" fill="#94a3b8" font-size="9">refunds (FK payments, pg_refund_id)</text>
+  <text x="895" y="218" fill="#475569" font-size="8">ENUM: payment_method (6) · payment_status (5)</text>
+  <text x="895" y="231" fill="#475569" font-size="8">ENUM: transaction_type · refund_status</text>
+  <text x="895" y="248" fill="#ef4444" font-size="8" font-weight="600">Append-Only (No UPDATE)</text>
+  <text x="895" y="261" fill="#475569" font-size="8">복식부기 원장 패턴</text>
+  <text x="895" y="273" fill="#334155" font-size="8">Payment Service 전용</text>
+
+  <!-- delivery_db -->
+  <rect x="50" y="295" width="250" height="140" rx="6" fill="#1e293b" stroke="#60a5fa" stroke-width="1" filter="sh3"/>
+  <rect x="50" y="295" width="250" height="24" rx="6" fill="#1e3a5f"/>
+  <text x="175" y="312" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">ecommerce_deliveries</text>
+  <text x="60" y="335" fill="#94a3b8" font-size="9">shipping_methods (carrier, fee, est_days)</text>
+  <text x="60" y="350" fill="#94a3b8" font-size="9">shipments (tracking_number, status ENUM)</text>
+  <text x="60" y="365" fill="#94a3b8" font-size="9">tracking_events (append-only, location)</text>
+  <text x="60" y="388" fill="#475569" font-size="8">ENUM: shipment_status (7 states)</text>
+  <text x="60" y="401" fill="#475569" font-size="8">ENUM: tracking_event_type (6 types)</text>
+  <text x="60" y="414" fill="#475569" font-size="8">State Machine: PENDING→PICKED_UP→...→DELIVERED</text>
+  <text x="60" y="428" fill="#334155" font-size="8">Delivery Service 전용</text>
+
+  <!-- review_db -->
+  <rect x="315" y="295" width="270" height="140" rx="6" fill="#1e293b" stroke="#60a5fa" stroke-width="1" filter="sh3"/>
+  <rect x="315" y="295" width="270" height="24" rx="6" fill="#1e3a5f"/>
+  <text x="450" y="312" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">ecommerce_reviews</text>
+  <text x="325" y="335" fill="#94a3b8" font-size="9">reviews (FK product, user, soft-delete)</text>
+  <text x="325" y="350" fill="#94a3b8" font-size="9">ratings (FK reviews, overall/quality/value 1-5)</text>
+  <text x="325" y="365" fill="#94a3b8" font-size="9">review_votes (helpful/not_helpful ENUM)</text>
+  <text x="325" y="388" fill="#475569" font-size="8">ENUM: review_status (4) · vote_type (2)</text>
+  <text x="325" y="401" fill="#475569" font-size="8">UNIQUE: (user_id, product_id) — 1 review/user/product</text>
+  <text x="325" y="414" fill="#475569" font-size="8">is_verified: 구매 인증 리뷰 플래그</text>
+  <text x="325" y="428" fill="#334155" font-size="8">Review Service 전용</text>
+
+  <!-- notification_db -->
+  <rect x="600" y="295" width="270" height="140" rx="6" fill="#1e293b" stroke="#60a5fa" stroke-width="1" filter="sh3"/>
+  <rect x="600" y="295" width="270" height="24" rx="6" fill="#1e3a5f"/>
+  <text x="735" y="312" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">ecommerce_notifications</text>
+  <text x="610" y="335" fill="#94a3b8" font-size="9">notifications (channel ENUM, type ENUM, JSONB data)</text>
+  <text x="610" y="350" fill="#94a3b8" font-size="9">notification_preferences (user opt-in/out)</text>
+  <text x="610" y="365" fill="#94a3b8" font-size="9">send_logs (provider, status, attempted_at)</text>
+  <text x="610" y="388" fill="#475569" font-size="8">ENUM: channel (4) · notification_type (10)</text>
+  <text x="610" y="401" fill="#475569" font-size="8">ENUM: send_status (5)</text>
+  <text x="610" y="414" fill="#475569" font-size="8">Channels: EMAIL, SMS, PUSH, KAKAO_ALIMTALK</text>
+  <text x="610" y="428" fill="#334155" font-size="8">Notification Service 전용</text>
+
+  <!-- PG Config Summary -->
+  <rect x="885" y="295" width="270" height="140" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="1020" y="316" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="600">PostgreSQL Config</text>
+  <text x="895" y="338" fill="#64748b" font-size="9">max_connections: 200</text>
+  <text x="895" y="353" fill="#64748b" font-size="9">shared_buffers: 256MB</text>
+  <text x="895" y="368" fill="#64748b" font-size="9">effective_cache_size: 512MB</text>
+  <text x="895" y="383" fill="#64748b" font-size="9">max_wal_size: 256MB</text>
+  <text x="895" y="398" fill="#64748b" font-size="9">work_mem: 4MB</text>
+  <text x="895" y="413" fill="#64748b" font-size="9">random_page_cost: 1.1 (SSD)</text>
+  <text x="895" y="428" fill="#475569" font-size="8">Auth: changeme-postgres / ecommerce_admin</text>
+
+  <!-- Common patterns -->
+  <rect x="50" y="450" width="1100" height="55" rx="6" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+  <text x="70" y="470" fill="#94a3b8" font-size="10" font-weight="600">Common Patterns:</text>
+  <text x="70" y="488" fill="#64748b" font-size="9">UUID PK (gen_random_uuid()) · TIMESTAMPTZ (created_at, updated_at) · Soft Delete (deleted_at) · ENUM Types · JSONB for flexible data · GIN Indexes · auto updated_at Trigger</text>
+  <text x="70" y="500" fill="#64748b" font-size="9">Cross-DB References: user_id/order_id stored as UUID (no FK across databases) — eventual consistency via events</text>
+
+  <!-- Divider -->
+  <rect x="50" y="515" width="1100" height="1" fill="#334155"/>
+
+  <!-- PG Relations mini diagram -->
+  <text x="70" y="540" fill="#60a5fa" font-size="10" font-weight="600">Table Relations (per-DB FK chains):</text>
+  <text x="70" y="560" fill="#475569" font-size="9">users → addresses, user_memberships, auth_tokens</text>
+  <text x="70" y="575" fill="#475569" font-size="9">categories → products → skus → inventory  |  products → pricing_rules</text>
+  <text x="70" y="590" fill="#475569" font-size="9">orders → order_items, order_state_history, cart_items</text>
+  <text x="600" y="560" fill="#475569" font-size="9">payments → transactions, refunds</text>
+  <text x="600" y="575" fill="#475569" font-size="9">shipping_methods → shipments → tracking_events</text>
+  <text x="600" y="590" fill="#475569" font-size="9">reviews → ratings, review_votes  |  notifications → send_logs</text>
+
+  <!-- Redis Section -->
+  <rect x="30" y="630" width="370" height="170" rx="10" fill="#0f172a" stroke="#ef4444" stroke-width="1.5"/>
+  <rect x="30" y="630" width="370" height="28" rx="10" fill="#7f1d1d"/>
+  <text x="215" y="650" text-anchor="middle" fill="#fca5a5" font-size="13" font-weight="700">Redis 7.4.2 (Bitnami) — :6379</text>
+  <text x="50" y="678" fill="#94a3b8" font-size="10" font-weight="600">Architecture: Standalone (no persistence)</text>
+  <text x="50" y="696" fill="#64748b" font-size="9">maxmemory: 220MB (allkeys-lru eviction)</text>
+  <text x="50" y="711" fill="#64748b" font-size="9">maxclients: 1000 · timeout: 300s</text>
+  <text x="50" y="730" fill="#94a3b8" font-size="10" font-weight="600">Usage Patterns:</text>
+  <text x="50" y="745" fill="#64748b" font-size="9">Session Tokens (short TTL) · Product Cache</text>
+  <text x="50" y="760" fill="#64748b" font-size="9">Shopping Cart (auto-expire) · Rate Limiting</text>
+  <text x="50" y="775" fill="#64748b" font-size="9">Distributed Locks (order processing)</text>
+  <text x="50" y="790" fill="#475569" font-size="8">Auth: changeme-redis · Resources: 128Mi-256Mi</text>
+
+  <!-- RabbitMQ Section -->
+  <rect x="415" y="630" width="370" height="170" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+  <rect x="415" y="630" width="370" height="28" rx="10" fill="#713f12"/>
+  <text x="600" y="650" text-anchor="middle" fill="#fcd34d" font-size="13" font-weight="700">RabbitMQ 4.0.5 (Bitnami) — :5672</text>
+  <text x="435" y="678" fill="#94a3b8" font-size="10" font-weight="600">Topology:</text>
+  <text x="435" y="696" fill="#fcd34d" font-size="9">ecommerce.events (topic) → Routing Key 매칭</text>
+  <text x="435" y="711" fill="#fcd34d" font-size="9">ecommerce.dlx (fanout) → 실패 메시지 수집</text>
+  <text x="435" y="730" fill="#94a3b8" font-size="10" font-weight="600">Queues (6 + 6 DLQs):</text>
+  <text x="435" y="745" fill="#64748b" font-size="9">order.events · payment.events · delivery.events</text>
+  <text x="435" y="760" fill="#64748b" font-size="9">notification.events · search.index · inventory.updates</text>
+  <text x="435" y="775" fill="#64748b" font-size="9">TTL: 24h (main) · 7d (DLQ) · vm_memory_watermark: 0.7</text>
+  <text x="435" y="790" fill="#475569" font-size="8">Auth: ecommerce_admin / changeme-rabbitmq · Vhost: /</text>
+
+  <!-- Elasticsearch Section -->
+  <rect x="800" y="630" width="370" height="170" rx="10" fill="#0f172a" stroke="#a78bfa" stroke-width="1.5"/>
+  <rect x="800" y="630" width="370" height="28" rx="10" fill="#4c1d95"/>
+  <text x="985" y="650" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="700">Elasticsearch 8.17.0 (Bitnami) — :9200</text>
+  <text x="820" y="678" fill="#94a3b8" font-size="10" font-weight="600">Plugin: analysis-nori (Korean)</text>
+  <text x="820" y="696" fill="#64748b" font-size="9">Init Container로 /opt/bitnami/elasticsearch/에 설치</text>
+  <text x="820" y="714" fill="#94a3b8" font-size="10" font-weight="600">Index Design:</text>
+  <text x="820" y="732" fill="#64748b" font-size="9">Product Index: name, description, brand, tags</text>
+  <text x="820" y="747" fill="#64748b" font-size="9">Nori Tokenizer: 한국어 형태소 분석</text>
+  <text x="820" y="765" fill="#94a3b8" font-size="10" font-weight="600">Config:</text>
+  <text x="820" y="780" fill="#64748b" font-size="9">Single-node · JVM Heap: 512MB · Storage: 10Gi</text>
+  <text x="820" y="793" fill="#475569" font-size="8">Search Service만 접근 (NetworkPolicy)</text>
+
+  <!-- Service → Data Mapping -->
+  <rect x="30" y="820" width="1140" height="220" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="600" y="845" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700">Service → Data Store Mapping</text>
+
+  <!-- Table headers -->
+  <text x="80" y="870" fill="#94a3b8" font-size="10" font-weight="700">Service</text>
+  <text x="250" y="870" fill="#94a3b8" font-size="10" font-weight="700">PostgreSQL DB</text>
+  <text x="500" y="870" fill="#94a3b8" font-size="10" font-weight="700">Redis</text>
+  <text x="700" y="870" fill="#94a3b8" font-size="10" font-weight="700">RabbitMQ Queue</text>
+  <text x="940" y="870" fill="#94a3b8" font-size="10" font-weight="700">Elasticsearch</text>
+  <line x1="50" y1="878" x2="1150" y2="878" stroke="#334155" stroke-width="0.5"/>
+
+  <text x="80" y="896" fill="#60a5fa" font-size="9">User Service</text>
+  <text x="250" y="896" fill="#64748b" font-size="9">ecommerce_users</text>
+  <text x="500" y="896" fill="#64748b" font-size="9">Session, Token Cache</text>
+  <text x="700" y="896" fill="#64748b" font-size="9">Publish: user.*</text>
+  <text x="940" y="896" fill="#475569" font-size="9">-</text>
+
+  <text x="80" y="914" fill="#60a5fa" font-size="9">Product Service</text>
+  <text x="250" y="914" fill="#64748b" font-size="9">ecommerce_products</text>
+  <text x="500" y="914" fill="#64748b" font-size="9">Product Cache</text>
+  <text x="700" y="914" fill="#64748b" font-size="9">Pub: product.* · Sub: inventory.updates</text>
+  <text x="940" y="914" fill="#475569" font-size="9">-</text>
+
+  <text x="80" y="932" fill="#fbbf24" font-size="9" font-weight="600">Order Service</text>
+  <text x="250" y="932" fill="#64748b" font-size="9">ecommerce_orders</text>
+  <text x="500" y="932" fill="#64748b" font-size="9">Cart, Lock</text>
+  <text x="700" y="932" fill="#64748b" font-size="9">Pub: order.* · Sub: order.events</text>
+  <text x="940" y="932" fill="#475569" font-size="9">-</text>
+
+  <text x="80" y="950" fill="#60a5fa" font-size="9">Payment Service</text>
+  <text x="250" y="950" fill="#64748b" font-size="9">ecommerce_payments</text>
+  <text x="500" y="950" fill="#64748b" font-size="9">Idempotency Key</text>
+  <text x="700" y="950" fill="#64748b" font-size="9">Pub: payment.* · Sub: payment.events</text>
+  <text x="940" y="950" fill="#475569" font-size="9">-</text>
+
+  <text x="80" y="968" fill="#60a5fa" font-size="9">Delivery Service</text>
+  <text x="250" y="968" fill="#64748b" font-size="9">ecommerce_deliveries</text>
+  <text x="500" y="968" fill="#64748b" font-size="9">Tracking Cache</text>
+  <text x="700" y="968" fill="#64748b" font-size="9">Pub: delivery.* · Sub: delivery.events</text>
+  <text x="940" y="968" fill="#475569" font-size="9">-</text>
+
+  <text x="80" y="986" fill="#60a5fa" font-size="9">Search Service</text>
+  <text x="250" y="986" fill="#475569" font-size="9">-</text>
+  <text x="500" y="986" fill="#64748b" font-size="9">Search Cache</text>
+  <text x="700" y="986" fill="#64748b" font-size="9">Sub: search.index</text>
+  <text x="940" y="986" fill="#a78bfa" font-size="9" font-weight="600">Product Index (Nori)</text>
+
+  <text x="80" y="1004" fill="#60a5fa" font-size="9">Review Service</text>
+  <text x="250" y="1004" fill="#64748b" font-size="9">ecommerce_reviews</text>
+  <text x="500" y="1004" fill="#64748b" font-size="9">Eligibility (90d TTL)</text>
+  <text x="700" y="1004" fill="#64748b" font-size="9">Pub: review.* · Sub: order.completed</text>
+  <text x="940" y="1004" fill="#475569" font-size="9">-</text>
+
+  <text x="80" y="1022" fill="#60a5fa" font-size="9">Notification Service</text>
+  <text x="250" y="1022" fill="#64748b" font-size="9">ecommerce_notifications</text>
+  <text x="500" y="1022" fill="#64748b" font-size="9">Rate Limit</text>
+  <text x="700" y="1022" fill="#64748b" font-size="9">Sub: notification.events</text>
+  <text x="940" y="1022" fill="#475569" font-size="9">-</text>
+</svg>

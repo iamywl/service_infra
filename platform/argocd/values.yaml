@@ -1,0 +1,86 @@
+# ArgoCD Helm values
+# Chart: argo/argo-cd
+# 설치: helm install argocd argo/argo-cd -n argocd -f values.yaml
+
+global:
+  image:
+    tag: "v2.13.2"
+
+server:
+  service:
+    type: NodePort
+    nodePortHttp: 30800
+    nodePortHttps: 30443
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+  # 외부 URL
+  extraArgs:
+    - --insecure  # TLS 미사용 (내부 환경)
+
+controller:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+repoServer:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+redis:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+
+# ApplicationSet 컨트롤러 활성화
+applicationSet:
+  enabled: true
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+
+# Notifications (Slack/Webhook 알림)
+notifications:
+  enabled: true
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+
+configs:
+  # Git 저장소 연결
+  repositories:
+    service-infra:
+      url: https://github.com/ywlee/service_infra.git
+      type: git
+
+  # 클러스터 등록 (멀티 클러스터 관리)
+  # argocd cluster add dev --kubeconfig kubeconfig/dev.yaml
+  # argocd cluster add staging --kubeconfig kubeconfig/staging.yaml
+  # argocd cluster add prod --kubeconfig kubeconfig/prod.yaml

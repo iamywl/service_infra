@@ -1,0 +1,160 @@
+# =============================================================================
+# Elasticsearch Helm Values - Bitnami Chart
+# =============================================================================
+# Chart: oci://registry-1.docker.io/bitnamicharts/elasticsearch
+# Deployment target: Tart VM (ARM64 / Apple Silicon)
+# Purpose: Full-text product search with Korean language support (nori plugin).
+# Strategy: Single node. For production, use 3+ nodes with dedicated roles.
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# Image
+# ---------------------------------------------------------------------------
+image:
+  registry: docker.io
+  repository: bitnami/elasticsearch
+  tag: "8.17.0-debian-12-r0"          # Multi-arch (includes linux/arm64)
+  pullPolicy: IfNotPresent
+
+# ---------------------------------------------------------------------------
+# Cluster name
+# ---------------------------------------------------------------------------
+clusterName: ecommerce-search
+
+# ---------------------------------------------------------------------------
+# Single-node topology: master acts as all roles
+# ---------------------------------------------------------------------------
+master:
+  replicaCount: 1
+  # On a single-node cluster the master node handles all roles.
+  masterOnly: false
+
+  heapSize: 512m                       # ~50% of 1Gi limit; never exceed
+
+  resources:
+    requests:
+      memory: 768Mi
+      cpu: 250m
+    limits:
+      memory: 1Gi
+      cpu: 500m
+
+  persistence:
+    enabled: true
+    size: 10Gi
+    # storageClass: ""
+
+  nodeSelector:
+    kubernetes.io/arch: arm64
+
+  podSecurityContext:
+    enabled: true
+    fsGroup: 1001
+
+  containerSecurityContext:
+    enabled: true
+    runAsUser: 1001
+    runAsNonRoot: true
+
+  # --------------------------------------------------------------------------
+  # Install nori (Korean analyzer) plugin via init container
+  # --------------------------------------------------------------------------
+  initContainers:
+    - name: install-nori-plugin
+      image: docker.io/bitnami/elasticsearch:8.17.0-debian-12-r0
+      command:
+        - /bin/bash
+        - -ec
+        - |
+          # Install the nori analysis plugin for Korean text processing.
+          # The plugin directory is shared with the main container via emptyDir.
+          if [ ! -d "/opt/bitnami/elasticsearch/plugins/analysis-nori" ]; then
+            echo "Installing analysis-nori plugin..."
+            /opt/bitnami/elasticsearch/bin/elasticsearch-plugin install \
+              --batch analysis-nori
+          else
+            echo "analysis-nori plugin already installed."
+          fi
+          # Copy plugins to the shared volume so the main container picks them up.
+          cp -r /opt/bitnami/elasticsearch/plugins/* /shared-plugins/ 2>/dev/null || true
+      volumeMounts:
+        - name: shared-plugins
+          mountPath: /shared-plugins
+
+  extraVolumes:
+    - name: shared-plugins
+      emptyDir: {}
+    - name: product-index-template
+      configMap:
+        name: elasticsearch-product-index-template
+
+  extraVolumeMounts:
+    - name: shared-plugins
+      mountPath: /opt/bitnami/elasticsearch/plugins
+    - name: product-index-template
+      mountPath: /usr/share/elasticsearch/config/templates
+      readOnly: true
+
+# ---------------------------------------------------------------------------
+# Disable dedicated data / coordinating / ingest nodes (single-node mode)
+# ---------------------------------------------------------------------------
+data:
+  replicaCount: 0
+coordinating:
+  replicaCount: 0
+ingest:
+  replicaCount: 0
+
+# ---------------------------------------------------------------------------
+# Elasticsearch configuration
+# ---------------------------------------------------------------------------
+extraConfig:
+  # Single-node discovery (no cluster formation)
+  discovery.type: single-node
+
+  # Disable security for dev/staging (enable + configure TLS for production)
+  xpack.security.enabled: "false"
+
+  # Index defaults tuned for a resource-constrained environment
+  action.auto_create_index: "true"
+
+  # Circuit breaker - prevent OOM
+  indices.breaker.total.limit: "70%"
+  indices.breaker.fielddata.limit: "40%"
+  indices.breaker.request.limit: "40%"
+
+# ---------------------------------------------------------------------------
+# Lifecycle hook: apply the product index template after ES starts
+# ---------------------------------------------------------------------------
+# This runs as a sidecar / post-start hook. Alternatively, apply via
+# Kubernetes Job or your CI pipeline.
+# ---------------------------------------------------------------------------
+extraEnvVars:
+  - name: ES_JAVA_OPTS
+    value: "-Xms512m -Xmx512m"
+
+# ---------------------------------------------------------------------------
+# Service
+# ---------------------------------------------------------------------------
+service:
+  type: ClusterIP
+  ports:
+    restAPI: 9200
+    transport: 9300
+
+# ---------------------------------------------------------------------------
+# Metrics - Prometheus exporter
+# ---------------------------------------------------------------------------
+metrics:
+  enabled: true
+  image:
+    registry: docker.io
+    repository: bitnami/elasticsearch-exporter
+    tag: "1.8.0-debian-12-r3"
+  resources:
+    requests:
+      memory: 32Mi
+      cpu: 10m
+    limits:
+      memory: 64Mi
+      cpu: 50m

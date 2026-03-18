@@ -1,0 +1,50 @@
+# Loki Helm values
+# Chart: grafana/loki
+# 설치: helm install loki grafana/loki -n logging -f values.yaml
+
+loki:
+  auth_enabled: false
+  commonConfig:
+    replication_factor: 1
+  storage:
+    type: filesystem
+  limits_config:
+    retention_period: 168h  # 7일
+    max_query_series: 500
+    max_query_parallelism: 2
+
+# 단일 인스턴스 모드 (리소스 절약)
+singleBinary:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  persistence:
+    enabled: true
+    size: 10Gi
+
+# Gateway 비활성화 (단일 인스턴스)
+gateway:
+  enabled: false
+
+# 읽기/쓰기 경로 비활성화 (단일 인스턴스)
+read:
+  replicas: 0
+write:
+  replicas: 0
+backend:
+  replicas: 0
+
+# 모니터링
+monitoring:
+  selfMonitoring:
+    enabled: false
+  lokiCanary:
+    enabled: false
+
+test:
+  enabled: false

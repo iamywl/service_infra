@@ -1,0 +1,268 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" font-family="'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif">
+  <defs>
+    <linearGradient id="bg4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0f172a"/>
+      <stop offset="100%" style="stop-color:#1e293b"/>
+    </linearGradient>
+    <marker id="a4b" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#3b82f6"/>
+    </marker>
+    <marker id="a4g" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#10b981"/>
+    </marker>
+    <marker id="a4o" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#f59e0b"/>
+    </marker>
+    <marker id="a4p" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#a78bfa"/>
+    </marker>
+    <marker id="a4w" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#94a3b8"/>
+    </marker>
+    <filter id="sh4" x="-3%" y="-3%" width="106%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="750" fill="url(#bg4)" rx="12"/>
+
+  <!-- Title -->
+  <text x="600" y="38" text-anchor="middle" fill="#f8fafc" font-size="22" font-weight="700">CI/CD Pipeline &amp; GitOps Deployment</text>
+  <text x="600" y="58" text-anchor="middle" fill="#94a3b8" font-size="12">GitHub Actions (CI) → Harbor (Registry) → ArgoCD (CD/GitOps) → Kubernetes</text>
+
+  <!-- CI Pipeline Section -->
+  <rect x="30" y="78" width="1140" height="210" rx="10" fill="#0f172a" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="50" y="100" fill="#60a5fa" font-size="14" font-weight="700">GitHub Actions CI Pipeline</text>
+  <text x="250" y="100" fill="#475569" font-size="10">Trigger: push to main / develop</text>
+
+  <!-- Stage 1: Detect -->
+  <rect x="55" y="115" width="145" height="65" rx="6" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1" filter="sh4"/>
+  <text x="127" y="138" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">1. Detect Changes</text>
+  <text x="127" y="155" text-anchor="middle" fill="#64748b" font-size="8">git diff HEAD~1</text>
+  <text x="127" y="168" text-anchor="middle" fill="#64748b" font-size="8">services/* 변경 감지</text>
+
+  <line x1="200" y1="148" x2="225" y2="148" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#a4b)"/>
+
+  <!-- Stage 2: Lint & Test -->
+  <rect x="228" y="115" width="145" height="65" rx="6" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1" filter="sh4"/>
+  <text x="300" y="138" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">2. Lint &amp; Test</text>
+  <text x="300" y="155" text-anchor="middle" fill="#64748b" font-size="8">Ruff + MyPy + Pytest</text>
+  <text x="300" y="168" text-anchor="middle" fill="#64748b" font-size="8">per-service parallel</text>
+
+  <line x1="373" y1="148" x2="398" y2="148" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#a4b)"/>
+
+  <!-- Stage 3: Helm Lint -->
+  <rect x="401" y="115" width="145" height="65" rx="6" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1" filter="sh4"/>
+  <text x="473" y="138" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">3. Helm Lint</text>
+  <text x="473" y="155" text-anchor="middle" fill="#64748b" font-size="8">Chart validation</text>
+  <text x="473" y="168" text-anchor="middle" fill="#64748b" font-size="8">services/*/helm/</text>
+
+  <line x1="546" y1="148" x2="571" y2="148" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#a4b)"/>
+
+  <!-- Stage 4: Build & Push -->
+  <rect x="574" y="115" width="165" height="65" rx="6" fill="#1e3a5f" stroke="#10b981" stroke-width="1.5" filter="sh4"/>
+  <text x="656" y="135" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">4. Docker Build</text>
+  <text x="656" y="152" text-anchor="middle" fill="#64748b" font-size="8">Buildx multi-arch</text>
+  <text x="656" y="165" text-anchor="middle" fill="#64748b" font-size="8">Tag: git SHA + latest</text>
+  <text x="656" y="178" text-anchor="middle" fill="#10b981" font-size="7" font-weight="600">main branch only</text>
+
+  <line x1="739" y1="148" x2="764" y2="148" stroke="#10b981" stroke-width="1.5" marker-end="url(#a4g)"/>
+
+  <!-- Stage 5: Push to Harbor -->
+  <rect x="767" y="115" width="155" height="65" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.5" filter="sh4"/>
+  <text x="844" y="135" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">5. Push to Harbor</text>
+  <text x="844" y="152" text-anchor="middle" fill="#64748b" font-size="8">harbor.ecommerce.local:30443</text>
+  <text x="844" y="165" text-anchor="middle" fill="#64748b" font-size="8">/ecommerce/{service}:{sha}</text>
+  <text x="844" y="178" text-anchor="middle" fill="#10b981" font-size="7" font-weight="600">+ Trivy scan</text>
+
+  <line x1="922" y1="148" x2="947" y2="148" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#a4o)"/>
+
+  <!-- Stage 6: Update Manifests -->
+  <rect x="950" y="115" width="200" height="65" rx="6" fill="#451a03" stroke="#f59e0b" stroke-width="1.5" filter="sh4"/>
+  <text x="1050" y="135" text-anchor="middle" fill="#fcd34d" font-size="11" font-weight="700">6. Update Manifests</text>
+  <text x="1050" y="152" text-anchor="middle" fill="#64748b" font-size="8">values-dev.yaml → tag: {sha}</text>
+  <text x="1050" y="165" text-anchor="middle" fill="#64748b" font-size="8">git commit + push</text>
+  <text x="1050" y="178" text-anchor="middle" fill="#f59e0b" font-size="7" font-weight="600">GitOps trigger</text>
+
+  <!-- Service matrix -->
+  <text x="55" y="205" fill="#94a3b8" font-size="10" font-weight="600">Matrix (8 Services):</text>
+  <rect x="55" y="212" width="82" height="20" rx="4" fill="#1e3a5f"/>
+  <text x="96" y="226" text-anchor="middle" fill="#93c5fd" font-size="8">user-service</text>
+  <rect x="143" y="212" width="96" height="20" rx="4" fill="#1e3a5f"/>
+  <text x="191" y="226" text-anchor="middle" fill="#93c5fd" font-size="8">product-service</text>
+  <rect x="245" y="212" width="86" height="20" rx="4" fill="#1e3a5f"/>
+  <text x="288" y="226" text-anchor="middle" fill="#93c5fd" font-size="8">order-service</text>
+  <rect x="337" y="212" width="100" height="20" rx="4" fill="#1e3a5f"/>
+  <text x="387" y="226" text-anchor="middle" fill="#93c5fd" font-size="8">payment-service</text>
+  <rect x="443" y="212" width="98" height="20" rx="4" fill="#1e3a5f"/>
+  <text x="492" y="226" text-anchor="middle" fill="#93c5fd" font-size="8">delivery-service</text>
+  <rect x="547" y="212" width="92" height="20" rx="4" fill="#1e3a5f"/>
+  <text x="593" y="226" text-anchor="middle" fill="#93c5fd" font-size="8">search-service</text>
+  <rect x="645" y="212" width="90" height="20" rx="4" fill="#1e3a5f"/>
+  <text x="690" y="226" text-anchor="middle" fill="#93c5fd" font-size="8">review-service</text>
+  <rect x="741" y="212" width="112" height="20" rx="4" fill="#1e3a5f"/>
+  <text x="797" y="226" text-anchor="middle" fill="#93c5fd" font-size="8">notification-service</text>
+  <text x="870" y="226" fill="#475569" font-size="8">x 3 envs = 24 Applications</text>
+
+  <!-- ArgoCD Section -->
+  <rect x="30" y="300" width="1140" height="200" rx="10" fill="#0f172a" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="50" y="325" fill="#a78bfa" font-size="14" font-weight="700">ArgoCD GitOps (ApplicationSet)</text>
+  <text x="350" y="325" fill="#475569" font-size="10">Git Repository = Single Source of Truth</text>
+
+  <!-- Git Repo -->
+  <rect x="55" y="340" width="200" height="80" rx="6" fill="#1e293b" stroke="#a78bfa" stroke-width="1" filter="sh4"/>
+  <text x="155" y="363" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Git Repository</text>
+  <text x="155" y="380" text-anchor="middle" fill="#64748b" font-size="9">services/{svc}/helm/</text>
+  <text x="155" y="393" text-anchor="middle" fill="#64748b" font-size="9">values.yaml + values-{env}.yaml</text>
+  <text x="155" y="406" text-anchor="middle" fill="#64748b" font-size="9">Chart.yaml + templates/</text>
+
+  <line x1="255" y1="380" x2="300" y2="380" stroke="#a78bfa" stroke-width="1.5" marker-end="url(#a4p)"/>
+
+  <!-- ArgoCD Server -->
+  <rect x="303" y="340" width="170" height="80" rx="6" fill="#4c1d95" stroke="#a78bfa" stroke-width="1.5" filter="sh4"/>
+  <text x="388" y="363" text-anchor="middle" fill="#e9d5ff" font-size="12" font-weight="700">ArgoCD Server</text>
+  <text x="388" y="380" text-anchor="middle" fill="#c4b5fd" font-size="9">ApplicationSet Controller</text>
+  <text x="388" y="395" text-anchor="middle" fill="#a78bfa" font-size="9">3min sync interval</text>
+  <text x="388" y="410" text-anchor="middle" fill="#7c3aed" font-size="8">Diff → Sync → Verify</text>
+
+  <!-- Arrows to 3 environments -->
+  <line x1="473" y1="360" x2="530" y2="350" stroke="#10b981" stroke-width="1.5" marker-end="url(#a4g)"/>
+  <line x1="473" y1="380" x2="530" y2="380" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#a4o)"/>
+  <line x1="473" y1="400" x2="530" y2="410" stroke="#ef4444" stroke-width="1.5"/>
+
+  <!-- Dev Cluster -->
+  <rect x="533" y="335" width="195" height="38" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.5" filter="sh4"/>
+  <text x="630" y="350" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">dev cluster</text>
+  <text x="630" y="365" text-anchor="middle" fill="#34d399" font-size="9">Auto Sync · selfHeal · prune</text>
+
+  <!-- Staging Cluster -->
+  <rect x="533" y="378" width="195" height="38" rx="6" fill="#451a03" stroke="#f59e0b" stroke-width="1.5" filter="sh4"/>
+  <text x="630" y="393" text-anchor="middle" fill="#fcd34d" font-size="11" font-weight="700">staging cluster</text>
+  <text x="630" y="408" text-anchor="middle" fill="#fbbf24" font-size="9">Manual Sync Required</text>
+
+  <!-- Prod Cluster -->
+  <rect x="533" y="421" width="195" height="38" rx="6" fill="#450a0a" stroke="#ef4444" stroke-width="1.5" filter="sh4"/>
+  <text x="630" y="436" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="700">prod cluster</text>
+  <text x="630" y="451" text-anchor="middle" fill="#ef4444" font-size="9">Manual Sync · Rolling Update</text>
+
+  <!-- Environment Details -->
+  <rect x="760" y="335" width="390" height="155" rx="6" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="780" y="358" fill="#94a3b8" font-size="11" font-weight="700">Environment Configuration</text>
+
+  <text x="780" y="378" fill="#64748b" font-size="9" font-weight="600">Setting</text>
+  <text x="890" y="378" fill="#10b981" font-size="9" font-weight="600">Dev</text>
+  <text x="980" y="378" fill="#f59e0b" font-size="9" font-weight="600">Staging</text>
+  <text x="1080" y="378" fill="#ef4444" font-size="9" font-weight="600">Prod</text>
+  <line x1="780" y1="384" x2="1130" y2="384" stroke="#334155" stroke-width="0.5"/>
+
+  <text x="780" y="398" fill="#64748b" font-size="9">Replicas</text>
+  <text x="890" y="398" fill="#94a3b8" font-size="9">1</text>
+  <text x="980" y="398" fill="#94a3b8" font-size="9">2</text>
+  <text x="1080" y="398" fill="#94a3b8" font-size="9">2-15 (HPA)</text>
+
+  <text x="780" y="414" fill="#64748b" font-size="9">CPU</text>
+  <text x="890" y="414" fill="#94a3b8" font-size="9">50m/250m</text>
+  <text x="980" y="414" fill="#94a3b8" font-size="9">100m/500m</text>
+  <text x="1080" y="414" fill="#94a3b8" font-size="9">250m/1000m</text>
+
+  <text x="780" y="430" fill="#64748b" font-size="9">Memory</text>
+  <text x="890" y="430" fill="#94a3b8" font-size="9">128Mi/256Mi</text>
+  <text x="980" y="430" fill="#94a3b8" font-size="9">256Mi/512Mi</text>
+  <text x="1080" y="430" fill="#94a3b8" font-size="9">512Mi/1Gi</text>
+
+  <text x="780" y="446" fill="#64748b" font-size="9">Log Level</text>
+  <text x="890" y="446" fill="#94a3b8" font-size="9">DEBUG</text>
+  <text x="980" y="446" fill="#94a3b8" font-size="9">INFO</text>
+  <text x="1080" y="446" fill="#94a3b8" font-size="9">WARNING</text>
+
+  <text x="780" y="462" fill="#64748b" font-size="9">Auto Sync</text>
+  <text x="890" y="462" fill="#10b981" font-size="9">Yes</text>
+  <text x="980" y="462" fill="#ef4444" font-size="9">No</text>
+  <text x="1080" y="462" fill="#ef4444" font-size="9">No</text>
+
+  <text x="780" y="478" fill="#64748b" font-size="9">PDB</text>
+  <text x="890" y="478" fill="#475569" font-size="9">disabled</text>
+  <text x="980" y="478" fill="#94a3b8" font-size="9">minAvail: 1</text>
+  <text x="1080" y="478" fill="#94a3b8" font-size="9">minAvail: 1</text>
+
+  <!-- Helm Chart Structure -->
+  <rect x="30" y="515" width="540" height="225" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="50" y="540" fill="#f8fafc" font-size="13" font-weight="700">Helm Chart Structure (per-service)</text>
+
+  <text x="50" y="564" fill="#60a5fa" font-size="10">services/{service}/helm/</text>
+  <text x="60" y="582" fill="#64748b" font-size="9">Chart.yaml</text>
+  <text x="200" y="582" fill="#475569" font-size="8">- v2 application chart</text>
+  <text x="60" y="598" fill="#64748b" font-size="9">values.yaml</text>
+  <text x="200" y="598" fill="#475569" font-size="8">- base defaults</text>
+  <text x="60" y="614" fill="#10b981" font-size="9">values-dev.yaml</text>
+  <text x="200" y="614" fill="#475569" font-size="8">- 1 replica, DEBUG, minimal resources</text>
+  <text x="60" y="630" fill="#f59e0b" font-size="9">values-staging.yaml</text>
+  <text x="200" y="630" fill="#475569" font-size="8">- 2 replicas, INFO, medium resources</text>
+  <text x="60" y="646" fill="#ef4444" font-size="9">values-prod.yaml</text>
+  <text x="200" y="646" fill="#475569" font-size="8">- 2-15 replicas, WARNING, HPA, PDB</text>
+  <text x="60" y="666" fill="#60a5fa" font-size="10">templates/</text>
+  <text x="60" y="682" fill="#64748b" font-size="9">deployment.yaml</text>
+  <text x="200" y="682" fill="#475569" font-size="8">- RollingUpdate, security context, probes</text>
+  <text x="60" y="698" fill="#64748b" font-size="9">service.yaml / configmap.yaml / hpa.yaml</text>
+  <text x="60" y="714" fill="#64748b" font-size="9">ingress.yaml / pdb.yaml / serviceaccount.yaml</text>
+  <text x="60" y="730" fill="#64748b" font-size="9">secret.yaml (disabled by default)</text>
+
+  <!-- Image Tag Flow -->
+  <rect x="590" y="515" width="580" height="225" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="610" y="540" fill="#f8fafc" font-size="13" font-weight="700">Image Promotion Flow</text>
+
+  <!-- Flow diagram -->
+  <rect x="610" y="555" width="120" height="40" rx="5" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1"/>
+  <text x="670" y="572" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="600">git commit</text>
+  <text x="670" y="588" text-anchor="middle" fill="#64748b" font-size="8">main branch</text>
+
+  <line x1="730" y1="575" x2="758" y2="575" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#a4b)"/>
+
+  <rect x="761" y="555" width="130" height="40" rx="5" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+  <text x="826" y="572" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="600">Docker Build</text>
+  <text x="826" y="588" text-anchor="middle" fill="#64748b" font-size="8">tag: {commit-sha}</text>
+
+  <line x1="891" y1="575" x2="919" y2="575" stroke="#10b981" stroke-width="1.5" marker-end="url(#a4g)"/>
+
+  <rect x="922" y="555" width="130" height="40" rx="5" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+  <text x="987" y="572" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="600">Harbor Push</text>
+  <text x="987" y="588" text-anchor="middle" fill="#64748b" font-size="8">+ Trivy Scan</text>
+
+  <!-- Down arrow to dev -->
+  <line x1="987" y1="595" x2="987" y2="615" stroke="#10b981" stroke-width="1.5" marker-end="url(#a4g)"/>
+
+  <rect x="910" y="618" width="160" height="35" rx="5" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+  <text x="990" y="636" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="600">Dev Deploy (auto)</text>
+  <text x="990" y="648" text-anchor="middle" fill="#34d399" font-size="8">values-dev.yaml updated</text>
+
+  <!-- Down arrow to staging -->
+  <line x1="990" y1="653" x2="990" y2="670" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#a4o)"/>
+  <text x="1005" y="667" fill="#f59e0b" font-size="7">manual promote</text>
+
+  <rect x="910" y="673" width="160" height="35" rx="5" fill="#451a03" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="990" y="691" text-anchor="middle" fill="#fcd34d" font-size="10" font-weight="600">Staging Deploy</text>
+  <text x="990" y="703" text-anchor="middle" fill="#fbbf24" font-size="8">argocd app sync (manual)</text>
+
+  <!-- Down arrow to prod -->
+  <line x1="990" y1="708" x2="990" y2="722" stroke="#ef4444" stroke-width="1.5"/>
+  <text x="1005" y="720" fill="#ef4444" font-size="7">QA validated</text>
+
+  <rect x="910" y="725" width="160" height="13" rx="3" fill="#450a0a" stroke="#ef4444" stroke-width="1"/>
+  <text x="990" y="735" text-anchor="middle" fill="#fca5a5" font-size="8" font-weight="600">Prod Deploy (manual, rolling)</text>
+
+  <!-- Makefile shortcuts -->
+  <rect x="610" y="618" width="280" height="117" rx="6" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+  <text x="630" y="638" fill="#94a3b8" font-size="10" font-weight="600">Makefile Shortcuts</text>
+  <text x="630" y="656" fill="#60a5fa" font-size="9">make build</text>
+  <text x="760" y="656" fill="#64748b" font-size="8">Docker build all</text>
+  <text x="630" y="672" fill="#60a5fa" font-size="9">make push</text>
+  <text x="760" y="672" fill="#64748b" font-size="8">Harbor push all</text>
+  <text x="630" y="688" fill="#60a5fa" font-size="9">make deploy ENV=dev</text>
+  <text x="760" y="688" fill="#64748b" font-size="8">data + services</text>
+  <text x="630" y="704" fill="#60a5fa" font-size="9">make status ENV=dev</text>
+  <text x="760" y="704" fill="#64748b" font-size="8">cluster health</text>
+  <text x="630" y="720" fill="#60a5fa" font-size="9">make rollback SVC=x</text>
+  <text x="760" y="720" fill="#64748b" font-size="8">helm rollback</text>
+  <text x="630" y="736" fill="#60a5fa" font-size="9">make setup-platform</text>
+  <text x="760" y="736" fill="#64748b" font-size="8">Harbor+ArgoCD+Mon</text>
+</svg>

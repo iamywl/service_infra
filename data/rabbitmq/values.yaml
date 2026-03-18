@@ -1,0 +1,150 @@
+# =============================================================================
+# RabbitMQ Helm Values - Bitnami Chart
+# =============================================================================
+# Chart: oci://registry-1.docker.io/bitnamicharts/rabbitmq
+# Deployment target: Tart VM (ARM64 / Apple Silicon)
+# Purpose: Asynchronous messaging backbone for the e-commerce platform.
+#          Decouples services via domain events (order.created, payment.completed,
+#          etc.) with dead-letter queues for reliability.
+# Strategy: Single instance. For production HA use clustering with 3 nodes.
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# Image
+# ---------------------------------------------------------------------------
+image:
+  registry: docker.io
+  repository: bitnami/rabbitmq
+  tag: "4.0.5-debian-12-r1"           # Multi-arch (includes linux/arm64)
+  pullPolicy: IfNotPresent
+
+# ---------------------------------------------------------------------------
+# Authentication
+# ---------------------------------------------------------------------------
+auth:
+  username: "ecommerce_admin"
+  password: "changeme-rabbitmq"
+  # erlangCookie must be consistent across cluster nodes
+  erlangCookie: "changeme-erlang-cookie"
+  # Recommended: use an external secret
+  # existingPasswordSecret: "rabbitmq-credentials"
+  # existingErlangSecret: "rabbitmq-erlang-cookie"
+
+# ---------------------------------------------------------------------------
+# Plugins
+# ---------------------------------------------------------------------------
+plugins: "rabbitmq_management rabbitmq_shovel rabbitmq_shovel_management"
+
+# ---------------------------------------------------------------------------
+# Custom configuration
+# ---------------------------------------------------------------------------
+extraConfiguration: |
+  # --- Resource limits -------------------------------------------------------
+  # Keep total memory below the 512Mi container limit.
+  # RabbitMQ's internal memory alarm triggers at this threshold.
+  vm_memory_high_watermark.relative = 0.7
+  vm_memory_high_watermark_paging_ratio = 0.5
+  disk_free_limit.absolute = 256MB
+
+  # --- Connection / channel limits -------------------------------------------
+  channel_max = 128
+  heartbeat = 60
+
+  # --- Queue defaults --------------------------------------------------------
+  # Classic queues for simplicity on single-node setup.
+  default_queue_type = classic
+
+  # --- Management plugin (listen on all interfaces) --------------------------
+  management.tcp.port = 15672
+
+# ---------------------------------------------------------------------------
+# Load definitions on boot (exchanges, queues, bindings, policies)
+# ---------------------------------------------------------------------------
+# The definitions.json is mounted from a ConfigMap.
+loadDefinition:
+  enabled: true
+  existingSecret: ""                    # not sensitive; use ConfigMap
+extraVolumes:
+  - name: rabbitmq-definitions
+    configMap:
+      name: rabbitmq-definitions
+extraVolumeMounts:
+  - name: rabbitmq-definitions
+    mountPath: /app/definitions.json
+    subPath: definitions.json
+    readOnly: true
+
+# Tell RabbitMQ to load the definitions file on startup
+advancedConfiguration: |
+  [
+    {rabbit, [
+      {loopback_users, []}
+    ]},
+    {rabbitmq_management, [
+      {load_definitions, "/app/definitions.json"}
+    ]}
+  ].
+
+# ---------------------------------------------------------------------------
+# Resources - sized for Tart VM
+# ---------------------------------------------------------------------------
+resources:
+  requests:
+    memory: 256Mi
+    cpu: 100m
+  limits:
+    memory: 512Mi
+    cpu: 250m
+
+# ---------------------------------------------------------------------------
+# Persistence
+# ---------------------------------------------------------------------------
+persistence:
+  enabled: true
+  size: 5Gi
+  # storageClass: ""
+
+# ---------------------------------------------------------------------------
+# Replicas
+# ---------------------------------------------------------------------------
+replicaCount: 1
+clustering:
+  enabled: false
+
+# ---------------------------------------------------------------------------
+# Service / Ports
+# ---------------------------------------------------------------------------
+service:
+  type: ClusterIP
+  ports:
+    amqp: 5672
+    management: 15672
+
+# ---------------------------------------------------------------------------
+# Pod settings
+# ---------------------------------------------------------------------------
+nodeSelector:
+  kubernetes.io/arch: arm64
+
+podSecurityContext:
+  enabled: true
+  fsGroup: 1001
+
+containerSecurityContext:
+  enabled: true
+  runAsUser: 1001
+  runAsNonRoot: true
+
+# ---------------------------------------------------------------------------
+# Metrics - Prometheus exporter
+# ---------------------------------------------------------------------------
+metrics:
+  enabled: true
+  plugins: "rabbitmq_prometheus"
+  resources:
+    requests:
+      memory: 16Mi
+      cpu: 10m
+    limits:
+      memory: 64Mi
+      cpu: 50m

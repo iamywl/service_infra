@@ -1,0 +1,138 @@
+# -----------------------------------------------------------------------------
+# RoleBindings - connect each ServiceAccount to its corresponding Role
+# -----------------------------------------------------------------------------
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: user-service-binding
+  namespace: ecommerce
+  labels:
+    app.kubernetes.io/name: user-service
+    app.kubernetes.io/part-of: ecommerce-platform
+subjects:
+  - kind: ServiceAccount
+    name: user-service
+    namespace: ecommerce
+roleRef:
+  kind: Role
+  name: user-service-role
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: product-service-binding
+  namespace: ecommerce
+  labels:
+    app.kubernetes.io/name: product-service
+    app.kubernetes.io/part-of: ecommerce-platform
+subjects:
+  - kind: ServiceAccount
+    name: product-service
+    namespace: ecommerce
+roleRef:
+  kind: Role
+  name: product-service-role
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: order-service-binding
+  namespace: ecommerce
+  labels:
+    app.kubernetes.io/name: order-service
+    app.kubernetes.io/part-of: ecommerce-platform
+subjects:
+  - kind: ServiceAccount
+    name: order-service
+    namespace: ecommerce
+roleRef:
+  kind: Role
+  name: order-service-role
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: payment-service-binding
+  namespace: ecommerce
+  labels:
+    app.kubernetes.io/name: payment-service
+    app.kubernetes.io/part-of: ecommerce-platform
+subjects:
+  - kind: ServiceAccount
+    name: payment-service
+    namespace: ecommerce
+roleRef:
+  kind: Role
+  name: payment-service-role
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: delivery-service-binding
+  namespace: ecommerce
+  labels:
+    app.kubernetes.io/name: delivery-service
+    app.kubernetes.io/part-of: ecommerce-platform
+subjects:
+  - kind: ServiceAccount
+    name: delivery-service
+    namespace: ecommerce
+roleRef:
+  kind: Role
+  name: delivery-service-role
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: search-service-binding
+  namespace: ecommerce
+  labels:
+    app.kubernetes.io/name: search-service
+    app.kubernetes.io/part-of: ecommerce-platform
+subjects:
+  - kind: ServiceAccount
+    name: search-service
+    namespace: ecommerce
+roleRef:
+  kind: Role
+  name: search-service-role
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: review-service-binding
+  namespace: ecommerce
+  labels:
+    app.kubernetes.io/name: review-service
+    app.kubernetes.io/part-of: ecommerce-platform
+subjects:
+  - kind: ServiceAccount
+    name: review-service
+    namespace: ecommerce
+roleRef:
+  kind: Role
+  name: review-service-role
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: notification-service-binding
+  namespace: ecommerce
+  labels:
+    app.kubernetes.io/name: notification-service
+    app.kubernetes.io/part-of: ecommerce-platform
+subjects:
+  - kind: ServiceAccount
+    name: notification-service
+    namespace: ecommerce
+roleRef:
+  kind: Role
+  name: notification-service-role
+  apiGroup: rbac.authorization.k8s.io

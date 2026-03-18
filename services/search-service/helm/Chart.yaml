@@ -1,0 +1,6 @@
+apiVersion: v2
+name: search-service
+description: 검색 서비스
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

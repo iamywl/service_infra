@@ -1,0 +1,197 @@
+# -----------------------------------------------------------------------------
+# CiliumNetworkPolicy for ecommerce-data namespace
+#
+# Controls which services in the ecommerce namespace can access each data
+# store. Follows principle of least privilege.
+# -----------------------------------------------------------------------------
+
+# Default deny for ecommerce-data namespace
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: default-deny-data
+  namespace: ecommerce-data
+  labels:
+    app.kubernetes.io/part-of: ecommerce-platform
+    policy.cilium.io/type: default-deny
+spec:
+  description: "Default deny all traffic in ecommerce-data namespace"
+  endpointSelector: {}
+  ingress: []
+  egress: []
+---
+# Allow DNS for data namespace pods
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-dns-data
+  namespace: ecommerce-data
+  labels:
+    app.kubernetes.io/part-of: ecommerce-platform
+    policy.cilium.io/type: infrastructure
+spec:
+  description: "Allow DNS resolution in ecommerce-data namespace"
+  endpointSelector: {}
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+---
+# =============================================================================
+# PostgreSQL - only accept connections from specific service pods
+# Services: user, product, order, payment, delivery, review, notification
+# =============================================================================
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: postgresql-ingress-policy
+  namespace: ecommerce-data
+  labels:
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/part-of: ecommerce-platform
+spec:
+  description: "PostgreSQL: accept connections only from authorized ecommerce services"
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: postgresql
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: user-service
+            io.kubernetes.pod.namespace: ecommerce
+        - matchLabels:
+            app.kubernetes.io/name: product-service
+            io.kubernetes.pod.namespace: ecommerce
+        - matchLabels:
+            app.kubernetes.io/name: order-service
+            io.kubernetes.pod.namespace: ecommerce
+        - matchLabels:
+            app.kubernetes.io/name: payment-service
+            io.kubernetes.pod.namespace: ecommerce
+        - matchLabels:
+            app.kubernetes.io/name: delivery-service
+            io.kubernetes.pod.namespace: ecommerce
+        - matchLabels:
+            app.kubernetes.io/name: review-service
+            io.kubernetes.pod.namespace: ecommerce
+        - matchLabels:
+            app.kubernetes.io/name: notification-service
+            io.kubernetes.pod.namespace: ecommerce
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+---
+# =============================================================================
+# Redis - accept connections from all ecommerce namespace pods
+# =============================================================================
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: redis-ingress-policy
+  namespace: ecommerce-data
+  labels:
+    app.kubernetes.io/name: redis
+    app.kubernetes.io/part-of: ecommerce-platform
+spec:
+  description: "Redis: accept connections from ecommerce namespace"
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: redis
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: ecommerce
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+---
+# =============================================================================
+# RabbitMQ - accept connections from all ecommerce namespace pods
+# Ports: 5672 (AMQP), 15672 (Management UI - restrict to admin tools only)
+# =============================================================================
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: rabbitmq-ingress-policy
+  namespace: ecommerce-data
+  labels:
+    app.kubernetes.io/name: rabbitmq
+    app.kubernetes.io/part-of: ecommerce-platform
+spec:
+  description: "RabbitMQ: accept AMQP connections from ecommerce namespace"
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: rabbitmq
+  ingress:
+    # AMQP from all ecommerce services
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: ecommerce
+      toPorts:
+        - ports:
+            - port: "5672"
+              protocol: TCP
+    # Management UI - internal cluster access only (e.g., from monitoring)
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: monitoring
+      toPorts:
+        - ports:
+            - port: "15672"
+              protocol: TCP
+    # Erlang distribution and cluster communication between RabbitMQ nodes
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: rabbitmq
+            io.kubernetes.pod.namespace: ecommerce-data
+      toPorts:
+        - ports:
+            - port: "4369"
+              protocol: TCP
+            - port: "25672"
+              protocol: TCP
+---
+# =============================================================================
+# Elasticsearch - only accept connections from search-service
+# =============================================================================
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: elasticsearch-ingress-policy
+  namespace: ecommerce-data
+  labels:
+    app.kubernetes.io/name: elasticsearch
+    app.kubernetes.io/part-of: ecommerce-platform
+spec:
+  description: "Elasticsearch: accept connections only from search-service"
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: elasticsearch
+  ingress:
+    # HTTP API from search-service only
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: search-service
+            io.kubernetes.pod.namespace: ecommerce
+      toPorts:
+        - ports:
+            - port: "9200"
+              protocol: TCP
+    # Inter-node transport (Elasticsearch cluster communication)
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: elasticsearch
+            io.kubernetes.pod.namespace: ecommerce-data
+      toPorts:
+        - ports:
+            - port: "9300"
+              protocol: TCP

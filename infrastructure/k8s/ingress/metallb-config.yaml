@@ -1,0 +1,80 @@
+# -----------------------------------------------------------------------------
+# MetalLB L2 Configuration
+#
+# MetalLB provides LoadBalancer service support for bare-metal / VM-based
+# clusters (kubeadm on Tart VMs). Uses L2 mode (ARP-based) for simplicity.
+#
+# Install MetalLB first:
+#   helm upgrade --install metallb metallb/metallb \
+#     --namespace metallb-system --create-namespace
+#
+# Then apply this configuration.
+# -----------------------------------------------------------------------------
+
+# IP Address Pool for development environment
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: dev-pool
+  namespace: metallb-system
+  labels:
+    app.kubernetes.io/part-of: ecommerce-platform
+    environment: dev
+spec:
+  # Adjust this range to match your Tart VM network subnet
+  # Default Tart bridge network is typically 192.168.64.0/24
+  addresses:
+    - 192.168.64.200-192.168.64.210
+---
+# IP Address Pool for staging environment
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: staging-pool
+  namespace: metallb-system
+  labels:
+    app.kubernetes.io/part-of: ecommerce-platform
+    environment: staging
+spec:
+  addresses:
+    - 192.168.64.211-192.168.64.220
+---
+# IP Address Pool for production environment
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: prod-pool
+  namespace: metallb-system
+  labels:
+    app.kubernetes.io/part-of: ecommerce-platform
+    environment: prod
+spec:
+  addresses:
+    - 192.168.64.221-192.168.64.240
+---
+# Dedicated pool for ingress controller
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: ingress-pool
+  namespace: metallb-system
+  labels:
+    app.kubernetes.io/part-of: ecommerce-platform
+spec:
+  addresses:
+    - 192.168.64.241-192.168.64.245
+---
+# L2 Advertisement - announces IPs via ARP on the local network
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: l2-advertisement
+  namespace: metallb-system
+  labels:
+    app.kubernetes.io/part-of: ecommerce-platform
+spec:
+  ipAddressPools:
+    - dev-pool
+    - staging-pool
+    - prod-pool
+    - ingress-pool

@@ -1,0 +1,187 @@
+# =============================================================================
+# PostgreSQL Helm Values - Bitnami Chart
+# =============================================================================
+# Chart: oci://registry-1.docker.io/bitnamicharts/postgresql
+# Deployment target: Tart VM (ARM64 / Apple Silicon)
+# Purpose: Shared data store for e-commerce microservices
+# Strategy: Single-instance (non-HA) suitable for dev/staging on resource-
+#           constrained VMs. For production HA, switch to postgresql-ha chart.
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# Image - explicitly use ARM64-compatible Bitnami image
+# ---------------------------------------------------------------------------
+image:
+  registry: docker.io
+  repository: bitnami/postgresql
+  tag: "16.6.0-debian-12-r1"          # Bitnami multi-arch (includes linux/arm64)
+  pullPolicy: IfNotPresent
+
+# ---------------------------------------------------------------------------
+# Architecture - standalone (single primary, no replicas)
+# ---------------------------------------------------------------------------
+architecture: standalone
+
+# ---------------------------------------------------------------------------
+# Authentication
+# ---------------------------------------------------------------------------
+auth:
+  # Use existing secret in production; plain values here for reference only.
+  postgresPassword: "changeme-postgres"     # superuser
+  username: "ecommerce_admin"               # application-level admin
+  password: "changeme-app"                  # application-level password
+  database: "postgres"                      # default database (always exists)
+
+  # Recommended: mount credentials from an external Secret
+  # existingSecret: "postgresql-credentials"
+  # secretKeys:
+  #   adminPasswordKey: postgres-password
+  #   userPasswordKey: password
+
+# ---------------------------------------------------------------------------
+# initdb - run SQL scripts on first boot to create all service databases
+# ---------------------------------------------------------------------------
+primary:
+  initdb:
+    # The script mounted from the ConfigMap creates all 7 databases and schemas.
+    scriptsConfigMap: "postgresql-init-scripts"
+
+  # --------------------------------------------------------------------------
+  # PostgreSQL configuration overrides (appended to postgresql.conf)
+  # --------------------------------------------------------------------------
+  extendedConfiguration: |
+    # -- Connection handling --------------------------------------------------
+    max_connections = 200                 # 7 services x ~20 connections + headroom
+    superuser_reserved_connections = 3
+
+    # -- Memory ---------------------------------------------------------------
+    shared_buffers = 256MB               # ~25% of 1Gi container limit
+    effective_cache_size = 512MB         # hint for planner; ~50% of limit
+    work_mem = 4MB                       # per-sort/hash; keep low to avoid OOM
+    maintenance_work_mem = 64MB          # VACUUM, CREATE INDEX
+
+    # -- WAL ------------------------------------------------------------------
+    wal_buffers = 8MB
+    min_wal_size = 64MB
+    max_wal_size = 256MB
+    checkpoint_completion_target = 0.9
+
+    # -- Query planning -------------------------------------------------------
+    random_page_cost = 1.1               # SSD-friendly
+    effective_io_concurrency = 200
+
+    # -- Logging (useful for dev/staging) -------------------------------------
+    log_min_duration_statement = 500     # log queries slower than 500 ms
+    log_checkpoints = on
+    log_connections = on
+    log_disconnections = on
+    log_lock_waits = on
+
+    # -- Locale / encoding ----------------------------------------------------
+    lc_messages = 'en_US.UTF-8'
+
+  # --------------------------------------------------------------------------
+  # Resource limits - sized for Tart VM (limited CPU & RAM)
+  # --------------------------------------------------------------------------
+  resources:
+    requests:
+      memory: 512Mi
+      cpu: 250m
+    limits:
+      memory: 1Gi
+      cpu: 500m
+
+  # --------------------------------------------------------------------------
+  # Persistence
+  # --------------------------------------------------------------------------
+  persistence:
+    enabled: true
+    size: 10Gi
+    # storageClass: ""                  # use cluster default
+
+  # --------------------------------------------------------------------------
+  # Pod-level settings
+  # --------------------------------------------------------------------------
+  podSecurityContext:
+    enabled: true
+    fsGroup: 1001
+
+  containerSecurityContext:
+    enabled: true
+    runAsUser: 1001
+    runAsNonRoot: true
+
+  # Node affinity - prefer ARM64 nodes (Tart VMs)
+  nodeSelector:
+    kubernetes.io/arch: arm64
+
+# ---------------------------------------------------------------------------
+# Metrics - optional Prometheus exporter sidecar
+# ---------------------------------------------------------------------------
+metrics:
+  enabled: true
+  image:
+    registry: docker.io
+    repository: bitnami/postgres-exporter
+    tag: "0.15.0-debian-12-r43"
+  resources:
+    requests:
+      memory: 32Mi
+      cpu: 10m
+    limits:
+      memory: 64Mi
+      cpu: 50m
+
+# ---------------------------------------------------------------------------
+# Backup CronJob - pg_dump all databases daily
+# ---------------------------------------------------------------------------
+# The Bitnami chart does not include a built-in backup CronJob.
+# Deploy the CronJob below as a separate manifest or embed it via
+# chart hooks / an umbrella chart.
+# ---------------------------------------------------------------------------
+# apiVersion: batch/v1
+# kind: CronJob
+# metadata:
+#   name: postgresql-backup
+# spec:
+#   schedule: "0 3 * * *"              # daily at 03:00 UTC
+#   concurrencyPolicy: Forbid
+#   jobTemplate:
+#     spec:
+#       template:
+#         spec:
+#           nodeSelector:
+#             kubernetes.io/arch: arm64
+#           containers:
+#             - name: pg-backup
+#               image: docker.io/bitnami/postgresql:16.6.0-debian-12-r1
+#               command:
+#                 - /bin/bash
+#                 - -c
+#                 - |
+#                   set -euo pipefail
+#                   TIMESTAMP=$(date +%Y%m%d_%H%M%S)
+#                   BACKUP_DIR="/backups/${TIMESTAMP}"
+#                   mkdir -p "${BACKUP_DIR}"
+#                   for DB in user_db product_db order_db payment_db delivery_db review_db notification_db; do
+#                     echo "[$(date)] Backing up ${DB}..."
+#                     pg_dump -h postgresql -U ecommerce_admin -Fc "${DB}" \
+#                       > "${BACKUP_DIR}/${DB}.dump"
+#                   done
+#                   # Prune backups older than 7 days
+#                   find /backups -mindepth 1 -maxdepth 1 -type d -mtime +7 -exec rm -rf {} +
+#                   echo "[$(date)] Backup complete."
+#               env:
+#                 - name: PGPASSWORD
+#                   valueFrom:
+#                     secretKeyRef:
+#                       name: postgresql-credentials
+#                       key: password
+#               volumeMounts:
+#                 - name: backup-storage
+#                   mountPath: /backups
+#           restartPolicy: OnFailure
+#           volumes:
+#             - name: backup-storage
+#               persistentVolumeClaim:
+#                 claimName: postgresql-backup-pvc

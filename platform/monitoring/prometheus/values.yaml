@@ -1,0 +1,150 @@
+# Prometheus Helm values
+# Chart: prometheus-community/kube-prometheus-stack
+# 설치: helm install monitoring prometheus-community/kube-prometheus-stack -n monitoring -f values.yaml
+
+prometheus:
+  prometheusSpec:
+    retention: 15d
+    retentionSize: "8GB"
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 10Gi
+    # 이커머스 서비스 scrape 설정
+    additionalScrapeConfigs:
+      - job_name: 'ecommerce-services'
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names:
+                - ecommerce
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            action: keep
+            regex: true
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+            action: replace
+            target_label: __metrics_path__
+            regex: (.+)
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_port]
+            action: replace
+            target_label: __address__
+            regex: (.+)
+            replacement: $1
+    # 이커머스 KPI 알림 규칙
+    additionalPrometheusRulesMap:
+      ecommerce-rules:
+        groups:
+          - name: ecommerce.orders
+            rules:
+              - alert: HighOrderErrorRate
+                expr: |
+                  sum(rate(http_requests_total{service="order-service",status=~"5.."}[5m]))
+                  / sum(rate(http_requests_total{service="order-service"}[5m])) > 0.05
+                for: 2m
+                labels:
+                  severity: critical
+                annotations:
+                  summary: "주문 서비스 에러율 5% 초과"
+                  description: "주문 서비스 5xx 에러율이 {{ $value | humanizePercentage }}입니다."
+              - alert: PaymentFailureRate
+                expr: |
+                  sum(rate(payment_transactions_total{status="failed"}[5m]))
+                  / sum(rate(payment_transactions_total[5m])) > 0.03
+                for: 3m
+                labels:
+                  severity: critical
+                annotations:
+                  summary: "결제 실패율 3% 초과"
+              - alert: HighOrderLatency
+                expr: |
+                  histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{service="order-service"}[5m])) by (le)) > 2
+                for: 5m
+                labels:
+                  severity: warning
+                annotations:
+                  summary: "주문 API P95 지연시간 2초 초과"
+
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 100m
+        memory: 128Mi
+  config:
+    route:
+      group_by: ['alertname', 'service']
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 4h
+      receiver: 'webhook'
+      routes:
+        - match:
+            severity: critical
+          receiver: 'webhook'
+          continue: true
+    receivers:
+      - name: 'webhook'
+        webhook_configs:
+          - url: 'http://notification-service.ecommerce:8000/api/v1/alerts/webhook'
+            send_resolved: true
+
+grafana:
+  enabled: true
+  service:
+    type: NodePort
+    nodePort: 30300
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 300m
+      memory: 256Mi
+  adminPassword: "admin"  # Sealed Secrets로 교체
+  dashboardProviders:
+    dashboardproviders.yaml:
+      apiVersion: 1
+      providers:
+        - name: 'ecommerce'
+          orgId: 1
+          folder: 'E-Commerce'
+          type: file
+          disableDeletion: false
+          editable: true
+          options:
+            path: /var/lib/grafana/dashboards/ecommerce
+  # Loki 데이터소스 추가
+  additionalDataSources:
+    - name: Loki
+      type: loki
+      url: http://loki.logging:3100
+      access: proxy
+    - name: Jaeger
+      type: jaeger
+      url: http://jaeger-query.tracing:16686
+      access: proxy
+
+# Node Exporter (VM 메트릭)
+nodeExporter:
+  enabled: true
+  resources:
+    requests:
+      cpu: 50m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 64Mi

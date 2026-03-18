@@ -1,0 +1,65 @@
+# -----------------------------------------------------------------------------
+# Monitoring Network Policies
+#
+# Allow Prometheus to scrape metrics from all services in both
+# ecommerce and ecommerce-data namespaces.
+# Prometheus is expected to run in the "monitoring" namespace.
+# -----------------------------------------------------------------------------
+
+# Allow Prometheus scraping in ecommerce namespace
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-prometheus-scrape
+  namespace: ecommerce
+  labels:
+    app.kubernetes.io/part-of: ecommerce-platform
+    policy.cilium.io/type: monitoring
+spec:
+  description: "Allow Prometheus to scrape /metrics from all ecommerce pods"
+  endpointSelector: {}
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: prometheus
+            io.kubernetes.pod.namespace: monitoring
+      toPorts:
+        - ports:
+            - port: "9090"
+              protocol: TCP
+          rules:
+            http:
+              - method: GET
+                path: /metrics
+---
+# Allow Prometheus scraping in ecommerce-data namespace
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-prometheus-scrape-data
+  namespace: ecommerce-data
+  labels:
+    app.kubernetes.io/part-of: ecommerce-platform
+    policy.cilium.io/type: monitoring
+spec:
+  description: "Allow Prometheus to scrape /metrics from all ecommerce-data pods"
+  endpointSelector: {}
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: prometheus
+            io.kubernetes.pod.namespace: monitoring
+      toPorts:
+        - ports:
+            # PostgreSQL exporter
+            - port: "9187"
+              protocol: TCP
+            # Redis exporter
+            - port: "9121"
+              protocol: TCP
+            # RabbitMQ Prometheus plugin
+            - port: "15692"
+              protocol: TCP
+            # Elasticsearch exporter
+            - port: "9114"
+              protocol: TCP

@@ -1,0 +1,125 @@
+# -----------------------------------------------------------------------------
+# NGINX Ingress Controller - Helm values for ARM64 (Tart VMs / Apple Silicon)
+#
+# Install with:
+#   helm upgrade --install ingress-nginx ingress-nginx/ingress-nginx \
+#     --namespace ingress-nginx --create-namespace \
+#     -f nginx-ingress-values.yaml
+# -----------------------------------------------------------------------------
+
+controller:
+  # ARM64-compatible image
+  image:
+    registry: registry.k8s.io
+    image: ingress-nginx/controller
+    # Use a tag that supports linux/arm64
+    digest: ""
+
+  # Node selector for ARM64 nodes
+  nodeSelector:
+    kubernetes.io/arch: arm64
+
+  # Resource limits appropriate for Tart VM environments
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+  # Replica count - adjust based on cluster size
+  replicaCount: 2
+
+  # Use LoadBalancer type (MetalLB will assign an IP)
+  service:
+    type: LoadBalancer
+    externalTrafficPolicy: Local
+    annotations:
+      # MetalLB address pool annotation
+      metallb.universe.tf/address-pool: ingress-pool
+
+  # Enable Prometheus metrics
+  metrics:
+    enabled: true
+    port: 10254
+    serviceMonitor:
+      enabled: true
+      namespace: monitoring
+
+  # Pod security context for restricted PSS compliance
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 101
+    runAsGroup: 82
+    fsGroup: 82
+    seccompProfile:
+      type: RuntimeDefault
+
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: false
+    capabilities:
+      drop:
+        - ALL
+      add:
+        - NET_BIND_SERVICE
+
+  # Admission webhooks
+  admissionWebhooks:
+    enabled: true
+    patch:
+      nodeSelector:
+        kubernetes.io/arch: arm64
+
+  # Configuration snippet for security headers
+  config:
+    # Security headers
+    use-forwarded-headers: "true"
+    compute-full-forwarded-for: "true"
+    hide-headers: "X-Powered-By,Server"
+    ssl-redirect: "true"
+    hsts: "true"
+    hsts-max-age: "31536000"
+    hsts-include-subdomains: "true"
+    # Rate limiting defaults
+    limit-req-status-code: "429"
+    # Logging
+    log-format-upstream: '$remote_addr - $remote_user [$time_local] "$request" $status $body_bytes_sent "$http_referer" "$http_user_agent" $request_length $request_time [$proxy_upstream_name] [$proxy_alternative_upstream_name] $upstream_addr $upstream_response_length $upstream_response_time $upstream_status $req_id'
+    # Timeouts
+    proxy-connect-timeout: "10"
+    proxy-read-timeout: "60"
+    proxy-send-timeout: "60"
+    # Body size
+    proxy-body-size: "10m"
+
+  # Topology spread constraints for HA
+  topologySpreadConstraints:
+    - maxSkew: 1
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: DoNotSchedule
+      labelSelector:
+        matchLabels:
+          app.kubernetes.io/name: ingress-nginx
+
+  # Update strategy
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+
+# Default backend
+defaultBackend:
+  enabled: true
+  image:
+    registry: registry.k8s.io
+    image: defaultbackend-arm64
+  nodeSelector:
+    kubernetes.io/arch: arm64
+  resources:
+    requests:
+      cpu: 10m
+      memory: 20Mi
+    limits:
+      cpu: 50m
+      memory: 64Mi

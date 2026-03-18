@@ -1,0 +1,24 @@
+# Dev 환경 Kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: ecommerce
+
+commonLabels:
+  environment: dev
+
+resources:
+  - ../../infrastructure/k8s/namespaces.yaml
+  - configmap.yaml
+  - secrets.yaml
+
+# Dev 환경 패치
+patches:
+  # 리플리카 수 감소 (리소스 절약)
+  - patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 1
+    target:
+      kind: Deployment
+      namespace: ecommerce

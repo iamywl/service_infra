@@ -1,0 +1,164 @@
+# -----------------------------------------------------------------------------
+# Ingress Resources for all e-commerce services
+#
+# Routes external traffic through NGINX Ingress Controller to backend services.
+# All routes are under /api/v1/* with path-based routing.
+#
+# TLS is configured via cert-manager annotations. Update the secretName
+# and host to match your domain.
+# -----------------------------------------------------------------------------
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ecommerce-api
+  namespace: ecommerce
+  labels:
+    app.kubernetes.io/part-of: ecommerce-platform
+    app.kubernetes.io/managed-by: kubectl
+  annotations:
+    # NGINX Ingress Controller
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    # Rate limiting
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+    nginx.ingress.kubernetes.io/limit-burst-multiplier: "5"
+    # CORS
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-methods: "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+    nginx.ingress.kubernetes.io/cors-allow-headers: "DNT,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization"
+    # Security
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    # Proxy settings
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "10"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "60"
+    # cert-manager (uncomment when cert-manager is installed)
+    # cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: nginx
+  # TLS configuration (uncomment and update for production)
+  # tls:
+  #   - hosts:
+  #       - api.ecommerce.local
+  #     secretName: ecommerce-tls
+  rules:
+    - host: api.ecommerce.local
+      http:
+        paths:
+          # ---------------------------------------------------------------
+          # user-service: authentication and user management
+          # ---------------------------------------------------------------
+          - path: /api/v1/auth(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: user-service
+                port:
+                  number: 8080
+          - path: /api/v1/users(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: user-service
+                port:
+                  number: 8080
+
+          # ---------------------------------------------------------------
+          # product-service: product catalog and categories
+          # ---------------------------------------------------------------
+          - path: /api/v1/products(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: product-service
+                port:
+                  number: 8080
+          - path: /api/v1/categories(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: product-service
+                port:
+                  number: 8080
+
+          # ---------------------------------------------------------------
+          # search-service: product search
+          # ---------------------------------------------------------------
+          - path: /api/v1/search(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: search-service
+                port:
+                  number: 8080
+
+          # ---------------------------------------------------------------
+          # order-service: cart and order management
+          # ---------------------------------------------------------------
+          - path: /api/v1/cart(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: order-service
+                port:
+                  number: 8080
+          - path: /api/v1/orders(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: order-service
+                port:
+                  number: 8080
+
+          # ---------------------------------------------------------------
+          # payment-service: payment processing
+          # ---------------------------------------------------------------
+          - path: /api/v1/payments(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: payment-service
+                port:
+                  number: 8080
+
+          # ---------------------------------------------------------------
+          # delivery-service: shipment and shipping
+          # ---------------------------------------------------------------
+          - path: /api/v1/shipments(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: delivery-service
+                port:
+                  number: 8080
+          - path: /api/v1/shipping(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: delivery-service
+                port:
+                  number: 8080
+
+          # ---------------------------------------------------------------
+          # review-service: product reviews
+          # ---------------------------------------------------------------
+          - path: /api/v1/reviews(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: review-service
+                port:
+                  number: 8080
+
+          # ---------------------------------------------------------------
+          # notification-service: notification management
+          # ---------------------------------------------------------------
+          - path: /api/v1/notifications(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: notification-service
+                port:
+                  number: 8080

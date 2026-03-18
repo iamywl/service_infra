@@ -1,0 +1,25 @@
+# payment-service 개발 환경 설정
+replicaCount: 1
+
+image:
+  tag: "latest"
+
+resources:
+  limits:
+    cpu: 250m
+    memory: 256Mi
+  requests:
+    cpu: 50m
+    memory: 128Mi
+
+autoscaling:
+  enabled: false
+
+commonEnv:
+  LOG_LEVEL: "DEBUG"
+  LOG_FORMAT: "json"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger-collector.monitoring:4317"
+  OTEL_SERVICE_NAME: "payment-service"
+
+podDisruptionBudget:
+  enabled: false

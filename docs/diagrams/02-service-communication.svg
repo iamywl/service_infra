@@ -1,0 +1,229 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 880" font-family="'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif">
+  <defs>
+    <linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0f172a"/>
+      <stop offset="100%" style="stop-color:#1e293b"/>
+    </linearGradient>
+    <marker id="arrBlue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#3b82f6"/>
+    </marker>
+    <marker id="arrOrange" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrGreen" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#10b981"/>
+    </marker>
+    <marker id="arrRed" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#ef4444"/>
+    </marker>
+    <filter id="sh2" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="880" fill="url(#bg2)" rx="12"/>
+
+  <!-- Title -->
+  <text x="600" y="38" text-anchor="middle" fill="#f8fafc" font-size="22" font-weight="700">Service Communication Map</text>
+  <text x="600" y="58" text-anchor="middle" fill="#94a3b8" font-size="12">Synchronous HTTP (blue) · Asynchronous AMQP Events (orange) · Data Access (green)</text>
+
+  <!-- Legend -->
+  <rect x="30" y="72" width="320" height="55" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <line x1="50" y1="92" x2="90" y2="92" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrBlue)"/>
+  <text x="98" y="96" fill="#94a3b8" font-size="10">HTTP 동기 호출</text>
+  <line x1="180" y1="92" x2="220" y2="92" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrOrange)"/>
+  <text x="228" y="96" fill="#94a3b8" font-size="10">AMQP 비동기 이벤트</text>
+  <line x1="50" y1="114" x2="90" y2="114" stroke="#10b981" stroke-width="1.5" marker-end="url(#arrGreen)"/>
+  <text x="98" y="118" fill="#94a3b8" font-size="10">데이터 저장소 접근</text>
+  <line x1="220" y1="114" x2="260" y2="114" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#arrRed)"/>
+  <text x="268" y="118" fill="#94a3b8" font-size="10">보상 트랜잭션</text>
+
+  <!-- Service Boxes -->
+  <!-- User Service -->
+  <rect x="80" y="160" width="150" height="70" rx="8" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5" filter="sh2"/>
+  <text x="155" y="186" text-anchor="middle" fill="#60a5fa" font-size="13" font-weight="700">User Service</text>
+  <text x="155" y="204" text-anchor="middle" fill="#94a3b8" font-size="10">JWT Auth · 회원 관리</text>
+  <text x="155" y="220" text-anchor="middle" fill="#64748b" font-size="9">Publisher: user.*</text>
+
+  <!-- Product Service -->
+  <rect x="300" y="160" width="150" height="70" rx="8" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5" filter="sh2"/>
+  <text x="375" y="186" text-anchor="middle" fill="#60a5fa" font-size="13" font-weight="700">Product Service</text>
+  <text x="375" y="204" text-anchor="middle" fill="#94a3b8" font-size="10">상품 · 재고 · SKU</text>
+  <text x="375" y="220" text-anchor="middle" fill="#64748b" font-size="9">Pub: product.* · Sub: order/inventory</text>
+
+  <!-- Order Service (highlighted) -->
+  <rect x="520" y="150" width="170" height="80" rx="8" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2.5" filter="sh2"/>
+  <text x="605" y="178" text-anchor="middle" fill="#93c5fd" font-size="14" font-weight="700">Order Service</text>
+  <text x="605" y="196" text-anchor="middle" fill="#bfdbfe" font-size="10">Saga Orchestrator</text>
+  <text x="605" y="212" text-anchor="middle" fill="#94a3b8" font-size="9">Pub: order.* · Sub: payment/delivery</text>
+  <text x="605" y="224" text-anchor="middle" fill="#fbbf24" font-size="8" font-weight="600">CORE ORCHESTRATOR</text>
+
+  <!-- Payment Service -->
+  <rect x="760" y="160" width="150" height="70" rx="8" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5" filter="sh2"/>
+  <text x="835" y="186" text-anchor="middle" fill="#60a5fa" font-size="13" font-weight="700">Payment Service</text>
+  <text x="835" y="204" text-anchor="middle" fill="#94a3b8" font-size="10">결제 · 환불 · 원장</text>
+  <text x="835" y="220" text-anchor="middle" fill="#64748b" font-size="9">Pub: payment.* · Sub: order.*</text>
+
+  <!-- Delivery Service -->
+  <rect x="80" y="300" width="150" height="70" rx="8" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5" filter="sh2"/>
+  <text x="155" y="326" text-anchor="middle" fill="#60a5fa" font-size="13" font-weight="700">Delivery Service</text>
+  <text x="155" y="344" text-anchor="middle" fill="#94a3b8" font-size="10">배송 추적 · State Machine</text>
+  <text x="155" y="360" text-anchor="middle" fill="#64748b" font-size="9">Pub: delivery.* · Sub: order.confirmed</text>
+
+  <!-- Search Service -->
+  <rect x="300" y="300" width="150" height="70" rx="8" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5" filter="sh2"/>
+  <text x="375" y="326" text-anchor="middle" fill="#60a5fa" font-size="13" font-weight="700">Search Service</text>
+  <text x="375" y="344" text-anchor="middle" fill="#94a3b8" font-size="10">Nori 한국어 검색</text>
+  <text x="375" y="360" text-anchor="middle" fill="#64748b" font-size="9">Consumer Only: product.*</text>
+
+  <!-- Review Service -->
+  <rect x="520" y="300" width="150" height="70" rx="8" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5" filter="sh2"/>
+  <text x="595" y="326" text-anchor="middle" fill="#60a5fa" font-size="13" font-weight="700">Review Service</text>
+  <text x="595" y="344" text-anchor="middle" fill="#94a3b8" font-size="10">리뷰 · 평점 · 구매인증</text>
+  <text x="595" y="360" text-anchor="middle" fill="#64748b" font-size="9">Pub: review.* · Sub: order.completed</text>
+
+  <!-- Notification Service -->
+  <rect x="760" y="300" width="170" height="70" rx="8" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5" filter="sh2"/>
+  <text x="845" y="326" text-anchor="middle" fill="#60a5fa" font-size="13" font-weight="700">Notification Service</text>
+  <text x="845" y="344" text-anchor="middle" fill="#94a3b8" font-size="10">Email · SMS · Push · 카카오톡</text>
+  <text x="845" y="360" text-anchor="middle" fill="#64748b" font-size="9">Consumer Only: order/payment/delivery.*</text>
+
+  <!-- HTTP Sync Calls -->
+  <!-- Order → Product (reserve) -->
+  <path d="M520,195 L450,195" fill="none" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrBlue)"/>
+  <text x="485" y="188" text-anchor="middle" fill="#3b82f6" font-size="8" font-weight="600">inventory/reserve</text>
+
+  <!-- Order → Product (release - compensation) -->
+  <path d="M520,210 L450,210" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#arrRed)"/>
+  <text x="485" y="222" text-anchor="middle" fill="#ef4444" font-size="8">inventory/release</text>
+
+  <!-- Review → Order (verify purchase) -->
+  <path d="M595,300 L605,240" fill="none" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#arrBlue)"/>
+  <text x="620" y="272" fill="#3b82f6" font-size="8">GET orders/{id}</text>
+
+  <!-- RabbitMQ Central Hub -->
+  <rect x="370" y="430" width="460" height="70" rx="10" fill="#451a03" stroke="#f59e0b" stroke-width="2" filter="sh2"/>
+  <text x="600" y="455" text-anchor="middle" fill="#fbbf24" font-size="15" font-weight="700">RabbitMQ — ecommerce.events (Topic Exchange)</text>
+  <text x="600" y="475" text-anchor="middle" fill="#fcd34d" font-size="10">order.# · payment.# · delivery.# · product.# · review.# · inventory.#</text>
+  <text x="600" y="490" text-anchor="middle" fill="#92400e" font-size="9">DLX: ecommerce.dlx (fanout) → *.events.dlq (TTL 7d)</text>
+
+  <!-- Async Event Lines: Services → RabbitMQ -->
+  <path d="M155,230 L155,390 Q155,420 185,430 L370,445" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrOrange)"/>
+  <path d="M375,230 L375,390 Q375,420 390,430" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrOrange)"/>
+  <path d="M605,230 L600,430" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrOrange)"/>
+  <path d="M835,230 L835,390 Q835,420 815,430 L830,445" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrOrange)"/>
+
+  <!-- RabbitMQ → Consumer Services -->
+  <path d="M460,500 L155,500 L155,370" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrOrange)"/>
+  <path d="M500,500 L375,500 L375,370" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrOrange)"/>
+  <path d="M600,500 L595,370" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrOrange)"/>
+  <path d="M740,500 L845,500 L845,370" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrOrange)"/>
+
+  <!-- Queue labels on consumer lines -->
+  <rect x="90" y="490" width="100" height="16" rx="3" fill="#451a03"/>
+  <text x="140" y="501" text-anchor="middle" fill="#fcd34d" font-size="8">delivery.events</text>
+  <rect x="310" y="490" width="80" height="16" rx="3" fill="#451a03"/>
+  <text x="350" y="501" text-anchor="middle" fill="#fcd34d" font-size="8">search.index</text>
+  <rect x="560" y="505" width="75" height="16" rx="3" fill="#451a03"/>
+  <text x="598" y="516" text-anchor="middle" fill="#fcd34d" font-size="8">review queue</text>
+  <rect x="800" y="490" width="110" height="16" rx="3" fill="#451a03"/>
+  <text x="855" y="501" text-anchor="middle" fill="#fcd34d" font-size="8">notification.events</text>
+
+  <!-- Data Layer -->
+  <rect x="50" y="555" width="1100" height="140" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
+  <text x="70" y="575" fill="#34d399" font-size="12" font-weight="600">Data Layer (ecommerce-data namespace)</text>
+
+  <!-- PostgreSQL -->
+  <rect x="70" y="590" width="280" height="90" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1" filter="sh2"/>
+  <text x="210" y="612" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="700">PostgreSQL 16</text>
+  <text x="100" y="630" fill="#a7f3d0" font-size="9">user_db</text>
+  <text x="170" y="630" fill="#a7f3d0" font-size="9">product_db</text>
+  <text x="250" y="630" fill="#a7f3d0" font-size="9">order_db</text>
+  <text x="100" y="645" fill="#a7f3d0" font-size="9">payment_db</text>
+  <text x="180" y="645" fill="#a7f3d0" font-size="9">delivery_db</text>
+  <text x="270" y="645" fill="#a7f3d0" font-size="9">review_db</text>
+  <text x="100" y="660" fill="#a7f3d0" font-size="9">notification_db</text>
+  <text x="210" y="674" text-anchor="middle" fill="#059669" font-size="8">:5432 · 7 DBs · 40+ Tables</text>
+
+  <!-- Redis -->
+  <rect x="370" y="590" width="180" height="90" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1" filter="sh2"/>
+  <text x="460" y="612" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="700">Redis 7</text>
+  <text x="460" y="632" text-anchor="middle" fill="#a7f3d0" font-size="10">Session / Cache</text>
+  <text x="460" y="648" text-anchor="middle" fill="#a7f3d0" font-size="10">Cart TTL / Lock</text>
+  <text x="460" y="674" text-anchor="middle" fill="#059669" font-size="8">:6379 · 220MB · LRU</text>
+
+  <!-- Elasticsearch -->
+  <rect x="570" y="590" width="200" height="90" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1" filter="sh2"/>
+  <text x="670" y="612" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="700">Elasticsearch 8</text>
+  <text x="670" y="632" text-anchor="middle" fill="#a7f3d0" font-size="10">Nori Korean Analyzer</text>
+  <text x="670" y="648" text-anchor="middle" fill="#a7f3d0" font-size="10">Product Index</text>
+  <text x="670" y="674" text-anchor="middle" fill="#059669" font-size="8">:9200 · 512MB JVM Heap</text>
+
+  <!-- External APIs -->
+  <rect x="980" y="160" width="180" height="210" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+  <text x="1070" y="182" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="600">External APIs</text>
+  <text x="1070" y="204" text-anchor="middle" fill="#64748b" font-size="10">PG Provider (Toss)</text>
+  <text x="1070" y="222" text-anchor="middle" fill="#64748b" font-size="10">Carrier (CJ/Hanjin)</text>
+  <text x="1070" y="240" text-anchor="middle" fill="#64748b" font-size="10">Kakao Alimtalk</text>
+  <text x="1070" y="258" text-anchor="middle" fill="#64748b" font-size="10">Email SMTP (:587)</text>
+  <text x="1070" y="276" text-anchor="middle" fill="#64748b" font-size="10">SMS Provider</text>
+  <text x="1070" y="294" text-anchor="middle" fill="#64748b" font-size="10">FCM Push</text>
+  <text x="1070" y="350" text-anchor="middle" fill="#475569" font-size="9">:443 HTTPS (mock)</text>
+
+  <!-- External API connections -->
+  <path d="M910,195 L980,195" fill="none" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" marker-end="url(#arrGreen)"/>
+  <path d="M230,340 L240,400 Q250,430 300,440 L370,450" fill="none" stroke="#475569" stroke-width="1" stroke-dasharray="3,3"/>
+
+  <!-- Data access arrows -->
+  <line x1="155" y1="370" x2="155" y2="590" stroke="#10b981" stroke-width="1" stroke-dasharray="3,2"/>
+  <line x1="375" y1="370" x2="375" y2="590" stroke="#10b981" stroke-width="1" stroke-dasharray="3,2"/>
+  <line x1="595" y1="370" x2="595" y2="590" stroke="#10b981" stroke-width="1" stroke-dasharray="3,2"/>
+
+  <!-- Saga Flow Detail -->
+  <rect x="50" y="720" width="1100" height="150" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="70" y="742" fill="#fbbf24" font-size="13" font-weight="700">Saga Orchestration Flow (Order Service)</text>
+
+  <!-- Happy Path -->
+  <text x="70" y="770" fill="#94a3b8" font-size="10" font-weight="600">Happy Path:</text>
+  <rect x="70" y="780" width="90" height="30" rx="4" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1"/>
+  <text x="115" y="800" text-anchor="middle" fill="#93c5fd" font-size="9">Order Created</text>
+  <line x1="160" y1="795" x2="185" y2="795" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#arrBlue)"/>
+
+  <rect x="188" y="780" width="100" height="30" rx="4" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1"/>
+  <text x="238" y="800" text-anchor="middle" fill="#93c5fd" font-size="9">Reserve Stock</text>
+  <text x="238" y="814" text-anchor="middle" fill="#64748b" font-size="7">HTTP → Product</text>
+  <line x1="288" y1="795" x2="313" y2="795" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#arrOrange)"/>
+
+  <rect x="316" y="780" width="100" height="30" rx="4" fill="#451a03" stroke="#f59e0b" stroke-width="1"/>
+  <text x="366" y="800" text-anchor="middle" fill="#fcd34d" font-size="9">Payment Event</text>
+  <text x="366" y="814" text-anchor="middle" fill="#92400e" font-size="7">AMQP → Payment</text>
+  <line x1="416" y1="795" x2="441" y2="795" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#arrOrange)"/>
+
+  <rect x="444" y="780" width="105" height="30" rx="4" fill="#451a03" stroke="#f59e0b" stroke-width="1"/>
+  <text x="496" y="800" text-anchor="middle" fill="#fcd34d" font-size="9">payment.completed</text>
+  <line x1="549" y1="795" x2="574" y2="795" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#arrBlue)"/>
+
+  <rect x="577" y="780" width="100" height="30" rx="4" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1"/>
+  <text x="627" y="800" text-anchor="middle" fill="#93c5fd" font-size="9">Order Confirmed</text>
+  <line x1="677" y1="795" x2="702" y2="795" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#arrOrange)"/>
+
+  <rect x="705" y="780" width="100" height="30" rx="4" fill="#451a03" stroke="#f59e0b" stroke-width="1"/>
+  <text x="755" y="796" text-anchor="middle" fill="#fcd34d" font-size="8">Delivery/Notify</text>
+
+  <!-- Compensation Path -->
+  <text x="70" y="840" fill="#ef4444" font-size="10" font-weight="600">Compensation (Rollback):</text>
+  <rect x="70" y="848" width="90" height="24" rx="4" fill="#450a0a" stroke="#ef4444" stroke-width="1"/>
+  <text x="115" y="864" text-anchor="middle" fill="#fca5a5" font-size="8">payment.failed</text>
+  <line x1="160" y1="860" x2="185" y2="860" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#arrRed)"/>
+
+  <rect x="188" y="848" width="110" height="24" rx="4" fill="#450a0a" stroke="#ef4444" stroke-width="1"/>
+  <text x="243" y="864" text-anchor="middle" fill="#fca5a5" font-size="8">Release Stock (HTTP)</text>
+  <line x1="298" y1="860" x2="323" y2="860" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#arrRed)"/>
+
+  <rect x="326" y="848" width="110" height="24" rx="4" fill="#450a0a" stroke="#ef4444" stroke-width="1"/>
+  <text x="381" y="864" text-anchor="middle" fill="#fca5a5" font-size="8">Order Cancelled</text>
+  <line x1="436" y1="860" x2="461" y2="860" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#arrRed)"/>
+
+  <rect x="464" y="848" width="110" height="24" rx="4" fill="#450a0a" stroke="#ef4444" stroke-width="1"/>
+  <text x="519" y="864" text-anchor="middle" fill="#fca5a5" font-size="8">Notify Cancellation</text>
+</svg>

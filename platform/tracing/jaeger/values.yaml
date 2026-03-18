@@ -1,0 +1,50 @@
+# Jaeger Helm values
+# Chart: jaegertracing/jaeger
+# 설치: helm install jaeger jaegertracing/jaeger -n tracing -f values.yaml
+
+# All-in-one 모드 (리소스 절약)
+provisionDataStore:
+  cassandra: false
+  elasticsearch: false
+
+allInOne:
+  enabled: true
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  extraEnv:
+    - name: COLLECTOR_OTLP_ENABLED
+      value: "true"
+    - name: SPAN_STORAGE_TYPE
+      value: "memory"
+    - name: MEMORY_MAX_TRACES
+      value: "50000"
+
+# OTLP 수신 활성화 (OpenTelemetry SDK에서 전송)
+collector:
+  enabled: false  # all-in-one에 포함
+query:
+  enabled: false  # all-in-one에 포함
+
+agent:
+  enabled: false  # sidecar 방식 대신 direct reporting 사용
+
+# 서비스 노출
+service:
+  collector:
+    otlp:
+      grpc:
+        port: 4317
+      http:
+        port: 4318
+  query:
+    port: 16686
+    type: NodePort
+    nodePort: 30686
+
+storage:
+  type: memory

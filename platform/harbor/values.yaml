@@ -1,0 +1,117 @@
+# Harbor 컨테이너 레지스트리 Helm values
+# Chart: goharbor/harbor
+# 설치: helm install harbor harbor/harbor -n harbor -f values.yaml
+
+expose:
+  type: nodePort
+  tls:
+    enabled: false  # 내부 환경이므로 TLS 비활성화
+  nodePort:
+    ports:
+      http:
+        nodePort: 30002
+
+externalURL: http://harbor.platform.local:30002
+
+# 리소스 제한 (platform-worker1에 배포)
+nginx:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+portal:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+core:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+jobservice:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+registry:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+trivy:
+  enabled: true
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+# 데이터베이스 (내부 PostgreSQL)
+database:
+  type: internal
+  internal:
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+  persistence:
+    storageClass: ""
+    size: 5Gi
+
+# Redis (내부)
+redis:
+  type: internal
+  internal:
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 200m
+        memory: 128Mi
+
+# 이미지 저장소
+persistence:
+  enabled: true
+  persistentVolumeClaim:
+    registry:
+      size: 20Gi
+    jobservice:
+      jobLog:
+        size: 1Gi
+    trivy:
+      size: 2Gi
+
+# 이미지 보관 정책
+# Harbor UI에서 설정: 각 프로젝트별 최근 10개 태그만 유지
+
+harborAdminPassword: "Harbor12345"  # Sealed Secrets로 교체 필요
+
+# 프로젝트 자동 생성은 API로 수행
+# POST /api/v2.0/projects {"project_name": "ecommerce", "public": false}

@@ -1,0 +1,30 @@
+# Production 환경 공통 설정
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ecommerce-common-config
+  namespace: ecommerce
+data:
+  ENVIRONMENT: "prod"
+  LOG_LEVEL: "WARNING"
+  LOG_FORMAT: "json"
+
+  DATABASE_HOST: "postgresql.ecommerce-data"
+  DATABASE_PORT: "5432"
+  REDIS_HOST: "redis-master.ecommerce-data"
+  REDIS_PORT: "6379"
+  RABBITMQ_HOST: "rabbitmq.ecommerce-data"
+  RABBITMQ_PORT: "5672"
+  ELASTICSEARCH_HOST: "elasticsearch.ecommerce-data"
+  ELASTICSEARCH_PORT: "9200"
+
+  USER_SERVICE_URL: "http://user-service.ecommerce:8000"
+  PRODUCT_SERVICE_URL: "http://product-service.ecommerce:8000"
+  ORDER_SERVICE_URL: "http://order-service.ecommerce:8000"
+  PAYMENT_SERVICE_URL: "http://payment-service.ecommerce:8000"
+  DELIVERY_SERVICE_URL: "http://delivery-service.ecommerce:8000"
+  SEARCH_SERVICE_URL: "http://search-service.ecommerce:8000"
+
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger-collector.tracing:4317"
+  ACCESS_TOKEN_EXPIRE_MINUTES: "15"
+  JWT_ALGORITHM: "HS256"
